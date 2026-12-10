@@ -1,0 +1,52 @@
+<enr-drawer-panel
+  [heading]="isEdit() ? 'Editar forma de pagamento' : 'Nova forma de pagamento'"
+  testId="payment-method-drawer"
+  (closed)="closed.emit()"
+>
+  <form class="transaction-form" [formGroup]="form" (ngSubmit)="save()">
+    <div class="transaction-form__row">
+      <enr-text-field
+        label="De quem"
+        placeholder="Ex.: Luiz, Jéssica"
+        testId="method-owner"
+        formControlName="owner"
+        hint="Deixe vazio se for da casa toda."
+        [error]="fieldError(form.controls.owner, '')"
+      />
+      <enr-text-field
+        label="Nome"
+        placeholder="Ex.: Nubank, Itaú, Pix"
+        testId="method-name"
+        formControlName="name"
+        [required]="true"
+        [error]="fieldError(form.controls.name, 'Dê um nome')"
+      />
+    </div>
+    <enr-select-field
+      label="Tipo"
+      testId="method-type"
+      formControlName="type"
+      [options]="typeOptions"
+    />
+    <enr-swatch-picker [options]="hueOptions" [value]="hue()" (valueChange)="setHue($event)" />
+  </form>
+
+  <ng-container enrDrawerActions>
+    @if (isEdit()) {
+      <enr-button
+        label="Excluir"
+        icon="delete_outline"
+        variant="danger-text"
+        testId="method-delete"
+        (pressed)="remove()"
+      />
+    }
+    <enr-button
+      label="Salvar"
+      icon="save"
+      testId="method-save"
+      [loading]="saving()"
+      (pressed)="save()"
+    />
+  </ng-container>
+</enr-drawer-panel>

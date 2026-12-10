@@ -1,0 +1,122 @@
+@use '../page';
+@use '../../shared/ui/tokens/semantic' as semantic;
+
+.recurring {
+  @include page.page;
+
+  &__header {
+    @include page.header;
+  }
+
+  &__eyebrow {
+    @include page.eyebrow;
+  }
+
+  &__title {
+    @include page.title;
+  }
+
+  &__header-actions {
+    @include page.actions;
+  }
+
+  &__skeleton {
+    block-size: 16rem;
+    border-radius: var(--enr-radius-card);
+  }
+
+  &__summary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--enr-space-md);
+  }
+
+  &__summary-values {
+    display: grid;
+    gap: var(--enr-space-md);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    div {
+      display: flex;
+      flex-direction: column;
+      gap: var(--enr-space-2xs);
+    }
+
+    span {
+      color: var(--enr-on-surface-variant);
+      font: var(--enr-text-body-sm);
+    }
+  }
+
+  &__share {
+    color: var(--enr-on-surface);
+    display: flex;
+    flex-direction: column;
+    font: var(--enr-text-body-sm);
+    gap: var(--enr-space-xs);
+  }
+
+  &__list {
+    @include page.row-list;
+  }
+
+  &__day {
+    align-items: center;
+    background: var(--enr-primary-container);
+    block-size: var(--enr-touch);
+    border-radius: var(--enr-radius-sm);
+    color: var(--enr-on-primary-container);
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    font: var(--enr-text-title);
+    font-size: var(--enr-font-size-md);
+    inline-size: var(--enr-touch);
+    justify-content: center;
+    line-height: var(--enr-line-height-none);
+
+    small {
+      font: var(--enr-text-label);
+      font-size: var(--enr-font-size-2xs);
+      text-transform: uppercase;
+    }
+  }
+
+  &__main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--enr-space-xs);
+    min-inline-size: 0;
+  }
+
+  &__description {
+    color: var(--enr-on-surface);
+    font: var(--enr-text-body);
+    font-weight: var(--enr-font-weight-semibold);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__meta {
+    align-items: center;
+    color: var(--enr-on-surface-variant);
+    display: flex;
+    flex-wrap: wrap;
+    font: var(--enr-text-body-sm);
+    font-size: var(--enr-font-size-xs);
+    gap: var(--enr-space-xs);
+  }
+
+  &__progress {
+    max-inline-size: 16rem;
+  }
+
+  &__amount {
+    align-items: center;
+    display: flex;
+    flex: none;
+    gap: var(--enr-space-2xs);
+  }
+}

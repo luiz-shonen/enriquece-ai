@@ -1,0 +1,127 @@
+<enr-drawer-panel
+  [heading]="isEdit() ? form.controls.description.value || 'Fixa' : 'Nova fixa'"
+  eyebrow="Lançada todo mês"
+  testId="recurring-drawer"
+  (closed)="closed.emit()"
+>
+  <form class="transaction-form" [formGroup]="form" (ngSubmit)="save()">
+    <enr-segmented-control
+      ariaLabel="Tipo"
+      [options]="kindOptions"
+      [value]="kind()"
+      (valueChange)="setKind($event)"
+    />
+
+    <enr-text-field
+      label="Descrição"
+      placeholder="Ex.: Aluguel, Netflix, Salário"
+      testId="rule-description"
+      formControlName="description"
+      [required]="true"
+      [error]="fieldError(form.controls.description, 'Diga o que é')"
+    />
+
+    <div class="transaction-form__row transaction-form__row--compact">
+      <enr-text-field
+        label="Valor (R$)"
+        placeholder="0,00"
+        inputMode="decimal"
+        testId="rule-amount"
+        formControlName="amount"
+        [mask]="maskMoney"
+        [required]="true"
+        [error]="amountError()"
+      />
+      <enr-select-field
+        label="Vence todo"
+        testId="rule-day"
+        formControlName="dueDay"
+        [options]="dayOptions"
+      />
+    </div>
+
+    <div class="transaction-form__row">
+      <enr-select-field
+        label="Categoria"
+        testId="rule-category"
+        formControlName="categoryId"
+        [options]="categoryOptions()"
+      />
+      <enr-select-field
+        label="Forma de pagamento"
+        testId="rule-payment"
+        formControlName="paymentMethodId"
+        [options]="paymentOptions()"
+      />
+    </div>
+
+    <enr-select-field
+      [label]="hasInstallments() ? 'Mês da 1ª parcela' : 'Começa em'"
+      testId="rule-start"
+      formControlName="startMonth"
+      [options]="monthOptions()"
+    />
+
+    <div class="transaction-form__group">
+      <enr-toggle
+        label="Parcelado (termina sozinho)"
+        testId="rule-installments-toggle"
+        [checked]="hasInstallments()"
+        (checkedChange)="hasInstallments.set($event)"
+      />
+      @if (hasInstallments()) {
+        <enr-text-field
+          label="Número de parcelas"
+          type="number"
+          inputMode="numeric"
+          [min]="2"
+          testId="rule-installments"
+          formControlName="installments"
+        />
+      } @else {
+        <enr-toggle
+          label="Tem data para acabar"
+          testId="rule-end-toggle"
+          [checked]="hasEnd()"
+          (checkedChange)="hasEnd.set($event)"
+        />
+        @if (hasEnd()) {
+          <enr-select-field
+            label="Último mês"
+            testId="rule-end"
+            formControlName="endMonth"
+            [options]="monthOptions()"
+          />
+        }
+      }
+    </div>
+
+    @if (isEdit()) {
+      <enr-toggle
+        label="Ativa (pause para parar de lançar sem excluir)"
+        testId="rule-active"
+        [checked]="active()"
+        (checkedChange)="active.set($event)"
+      />
+    }
+  </form>
+
+  <ng-container enrDrawerActions>
+    @if (isEdit()) {
+      <enr-button
+        label="Excluir"
+        icon="delete_outline"
+        variant="danger-text"
+        testId="rule-delete"
+        (pressed)="remove()"
+      />
+    }
+    <enr-button
+      label="Salvar"
+      icon="save"
+      testId="rule-save"
+      [loading]="saving()"
+      (pressed)="save()"
+    />
+  </ng-container>
+</enr-drawer-panel>

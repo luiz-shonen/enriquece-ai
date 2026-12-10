@@ -1,0 +1,262 @@
+@use '@angular/material' as mat;
+@use './shared/ui/tokens/semantic' as semantic;
+
+:host {
+  display: flex;
+  flex-direction: column;
+
+  // The visible height (100dvh), as the content below uses: with 100vh, Chrome on a phone
+  // counts its hidden address bar, the page itself scrolls a little, the top bar slides away
+  // and an empty strip shows under the content.
+  height: 100vh;
+  height: 100dvh;
+  overflow: clip;
+}
+
+.app-sidenav-container {
+  flex: 1;
+  height: 100%;
+  width: 100%;
+  background: transparent;
+
+  // Material's `hidden` still lets the browser scroll it sideways to show a focused field (the
+  // steps of the event editor sit beside each other), shifting the whole page on a phone.
+  &.mat-drawer-container {
+    overflow: clip;
+  }
+}
+
+.app-sidenav-drawer {
+  @include mat.sidenav-overrides(
+    (
+      container-background-color: var(--enr-dialog-bg),
+      container-text-color: var(--enr-on-surface),
+      // The whole screen on a phone; on a larger screen a roomy panel beside the page.
+      container-width: 100vw,
+      container-shape: 0,
+      container-elevation-shadow: -8px 0 32px var(--enr-chrome-shadow),
+    )
+  );
+
+  border: none;
+
+  @include semantic.tablet {
+    @include mat.sidenav-overrides(
+      (
+        container-width: 480px,
+        container-shape: var(--enr-radius-card),
+      )
+    );
+
+    border-left: 1px solid var(--enr-outline-variant);
+    max-width: 90vw;
+  }
+
+  &--navigation {
+    @include mat.sidenav-overrides(
+      (
+        container-width: 352px,
+        container-shape: var(--enr-radius-card),
+        container-elevation-shadow: 8px 0 32px var(--enr-chrome-shadow),
+      )
+    );
+
+    border-left: 0;
+    border-right: 1px solid var(--enr-outline-variant);
+    max-width: 90vw;
+  }
+}
+
+// Calm canvas behind every page.
+.app-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--enr-canvas);
+  pointer-events: none;
+}
+
+.app-demo-banner {
+  align-items: center;
+  background: var(--enr-accent-container);
+  color: var(--enr-on-accent-container);
+  display: flex;
+  flex-wrap: wrap;
+  font: var(--enr-text-body-sm);
+  gap: var(--enr-space-xs) var(--enr-space-sm);
+  justify-content: center;
+  padding: var(--enr-space-xs) var(--enr-space-md);
+  text-align: center;
+
+  button {
+    background: none;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    font-weight: var(--enr-font-weight-bold);
+    min-block-size: var(--enr-touch-min);
+    text-decoration: underline;
+  }
+}
+
+.app-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: var(--enr-space-sm);
+  height: var(--enr-header-height);
+  padding: 0 var(--enr-space-sm);
+  background: var(--enr-chrome-tint);
+  backdrop-filter: var(--enr-chrome-blur);
+  -webkit-backdrop-filter: var(--enr-chrome-blur);
+  color: var(--enr-on-surface);
+  border-bottom: 1px solid var(--enr-chrome-edge);
+
+  @include semantic.desktop {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    padding: 0 var(--enr-space-lg);
+  }
+
+  &__start {
+    display: flex;
+    align-items: center;
+    gap: var(--enr-space-xs);
+    min-width: 0;
+  }
+
+  &__brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--enr-touch);
+    color: inherit;
+    text-decoration: none;
+    border-radius: var(--enr-radius-sm);
+
+    &--inset {
+      padding-left: var(--enr-space-sm);
+
+      @include semantic.desktop {
+        padding-left: 0;
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--enr-primary);
+      outline-offset: 2px;
+    }
+  }
+
+  // The header navigation only exists on desktop; phones use the bottom bar.
+  &__nav {
+    display: none;
+
+    @include semantic.desktop {
+      display: block;
+    }
+  }
+
+  &__end {
+    display: flex;
+    align-items: center;
+    gap: var(--enr-space-sm);
+    justify-content: flex-end;
+    margin-left: auto;
+
+    // Visitors have no nav, so without this the actions would take the middle column.
+    @include semantic.desktop {
+      grid-column: 3;
+    }
+  }
+
+  &__avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--enr-touch);
+    min-height: var(--enr-touch);
+    border-radius: var(--enr-radius-circle);
+    color: inherit;
+    text-decoration: none;
+
+    &:focus-visible {
+      outline: 2px solid var(--enr-primary);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.app-content {
+  padding: 0;
+  overflow-y: auto;
+  flex: 1;
+
+  &--with-nav {
+    padding-bottom: var(--enr-bottom-nav-height);
+
+    @include semantic.desktop {
+      padding-bottom: 0;
+    }
+  }
+}
+
+.app-bottom-nav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1000;
+
+  @include semantic.desktop {
+    display: none;
+  }
+}
+
+.app-version {
+  bottom: var(--enr-space-xs);
+  color: var(--enr-on-surface-variant);
+  font-size: var(--enr-font-size-xs);
+  margin: 0;
+  pointer-events: none;
+  position: fixed;
+  right: var(--enr-space-sm);
+  z-index: 1000;
+
+  // Phones: above the bottom bar, never over its buttons.
+  &--above-nav {
+    bottom: calc(var(--enr-bottom-nav-height) + var(--enr-space-xs));
+
+    @include semantic.desktop {
+      bottom: var(--enr-space-xs);
+    }
+  }
+}
+
+.app-offline-banner {
+  background-color: var(--enr-error-container);
+  color: var(--enr-on-error-container);
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--enr-font-size-sm);
+  font-weight: var(--enr-font-weight-medium);
+}
+
+mat-sidenav-content,
+.mat-drawer-container {
+  background: transparent;
+}
+
+mat-sidenav-content {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+
+  // Clip, not hidden: a focus or scrollIntoView inside the page must scroll the page, never
+  // shift the whole shell (top bar out of sight, an empty strip at the bottom).
+  overflow: clip;
+}

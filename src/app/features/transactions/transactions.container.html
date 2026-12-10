@@ -1,0 +1,268 @@
+<enr-page-layout maxWidth="wide">
+  <div class="transactions" data-testid="transactions-page">
+    <header class="transactions__header">
+      <div>
+        <p class="transactions__eyebrow">{{ periods.label() }}</p>
+        <h1 class="transactions__title">Lançamentos</h1>
+      </div>
+      <div class="transactions__header-actions">
+        <enr-button
+          label="Receita"
+          icon="add"
+          variant="secondary"
+          testId="new-income-btn"
+          [compact]="true"
+          (pressed)="newTransaction('receita')"
+        />
+        <enr-button
+          label="Despesa"
+          icon="add"
+          testId="new-expense-btn"
+          [compact]="true"
+          (pressed)="newTransaction('despesa')"
+        />
+      </div>
+    </header>
+
+    <enr-period-switcher
+      [kinds]="periodOptions"
+      [kind]="periods.period().kind"
+      [label]="periods.label()"
+      [caption]="periods.isCurrent() ? 'Período atual' : ''"
+      (kindChange)="changeKind($event)"
+      (step)="periods.step($event)"
+    />
+
+    <!-- The sums of what is listed: they follow the filters. -->
+    <dl class="transactions__totals" data-testid="transactions-totals">
+      <div>
+        <dt>Receitas</dt>
+        <dd><enr-amount [cents]="totals().income" tone="income" size="sm" /></dd>
+      </div>
+      <div>
+        <dt>Despesas</dt>
+        <dd><enr-amount [cents]="totals().expense" tone="expense" size="sm" /></dd>
+      </div>
+      <div>
+        <dt>Falta pagar</dt>
+        <dd><enr-amount [cents]="totals().expensePending" size="sm" /></dd>
+      </div>
+      <div>
+        <dt>Saldo</dt>
+        <dd><enr-amount [cents]="totals().balance" tone="auto" size="sm" /></dd>
+      </div>
+    </dl>
+
+    <section class="transactions__filters" aria-label="Filtros">
+      <enr-filter-bar
+        ariaLabel="Filtrar lançamentos"
+        [options]="chipOptions()"
+        [values]="filters().chips"
+        (valuesChange)="setChips($event)"
+      />
+      <div class="transactions__filter-row" [class.transactions__filter-row--open]="moreFilters()">
+        <enr-text-field
+          class="transactions__search"
+          label="Buscar"
+          type="search"
+          placeholder="Descrição, observação ou valor"
+          prefixIcon="search"
+          testId="transactions-search"
+          [value]="filters().search"
+          (valueChange)="setSearch($event)"
+        />
+        <enr-select-field
+          label="Categoria"
+          testId="filter-category"
+          [options]="categoryOptions()"
+          [value]="filters().categoryId"
+          (valueChange)="setCategory($event ?? '')"
+        />
+        <enr-select-field
+          label="Forma de pagamento"
+          testId="filter-payment"
+          [options]="paymentOptions()"
+          [value]="filters().paymentMethodId"
+          (valueChange)="setPaymentMethod($event ?? '')"
+        />
+        <enr-select-field
+          label="Agrupar por"
+          testId="grouping"
+          [options]="groupingOptions"
+          [value]="settings().grouping"
+          (valueChange)="setGrouping($event ?? 'none')"
+        />
+      </div>
+      <div class="transactions__filter-actions">
+        <enr-button
+          class="transactions__more-filters"
+          [label]="moreFilters() ? 'Menos filtros' : 'Mais filtros'"
+          icon="filter_list"
+          variant="text"
+          [compact]="true"
+          testId="more-filters"
+          [ariaExpanded]="moreFilters()"
+          (pressed)="moreFilters.set(!moreFilters())"
+        />
+        @if (hasExtraFilters()) {
+          <enr-button
+            label="Limpar filtros"
+            icon="close"
+            variant="text"
+            [compact]="true"
+            testId="clear-filters"
+            (pressed)="clearFilters()"
+          />
+        }
+        <enr-button
+          label="Colunas"
+          icon="view_column"
+          variant="text"
+          [compact]="true"
+          testId="columns-toggle"
+          [ariaExpanded]="showColumns()"
+          (pressed)="showColumns.set(!showColumns())"
+        />
+      </div>
+      @if (showColumns()) {
+        <enr-surface testId="columns-panel">
+          <p class="transactions__columns-hint">
+            O que aparece em cada lançamento (nos cartões do celular e na tabela):
+          </p>
+          <div class="transactions__columns">
+            @for (column of columnChoices; track column.id) {
+              <enr-checkbox
+                [label]="column.label"
+                [testId]="'column-' + column.id"
+                [checked]="visibleColumns().includes(column.id)"
+                (checkedChange)="toggleColumn(column.id, $event)"
+              />
+            }
+          </div>
+        </enr-surface>
+      }
+    </section>
+
+    @if (!ready()) {
+      <enr-skeleton shape="rect" class="transactions__skeleton" />
+    } @else if (groups().length === 0) {
+      <enr-empty-state
+        icon="receipt_long"
+        [title]="hasExtraFilters() ? 'Nada com esses filtros' : 'Nenhum lançamento neste período'"
+        [description]="
+          hasExtraFilters()
+            ? 'Mude ou limpe os filtros para ver mais.'
+            : 'Adicione uma receita ou despesa, ou cadastre as fixas para virem sozinhas.'
+        "
+      >
+        <div enrEmptyStateAction>
+          @if (hasExtraFilters()) {
+            <enr-button label="Limpar filtros" variant="secondary" (pressed)="clearFilters()" />
+          } @else {
+            <enr-button label="Nova despesa" icon="add" (pressed)="newTransaction('despesa')" />
+          }
+        </div>
+      </enr-empty-state>
+    } @else {
+      <!-- Phone: cards grouped, with the group's total. -->
+      <div class="transactions__cards" data-testid="transactions-cards">
+        @for (group of groups(); track group.id) {
+          <section class="transactions__group" [attr.aria-label]="group.label || 'Lançamentos'">
+            @if (group.label) {
+              <header class="transactions__group-header">
+                <h2>{{ group.label }}</h2>
+                <enr-amount [cents]="group.net" tone="auto" size="sm" />
+              </header>
+            }
+            <enr-surface [flush]="true">
+              <ul class="transactions__list">
+                @for (t of group.items; track t.id) {
+                  <li>
+                    <app-transaction-item
+                      [transaction]="t"
+                      [categoryName]="categoryName(t.categoryId)"
+                      [categoryHue]="categoryHue(t.categoryId)"
+                      [paymentLabel]="finance.paymentMethodLabel(t.paymentMethodId)"
+                      [columns]="visibleColumns()"
+                      (statusChange)="setStatus(t, $event)"
+                      (opened)="open(t)"
+                    />
+                  </li>
+                }
+              </ul>
+            </enr-surface>
+          </section>
+        }
+      </div>
+
+      <!-- Large screen: one table per group, the chosen columns. -->
+      <div class="transactions__tables" data-testid="transactions-table">
+        @for (group of groups(); track group.id) {
+          <section class="transactions__group" [attr.aria-label]="group.label || 'Lançamentos'">
+            @if (group.label) {
+              <header class="transactions__group-header">
+                <h2>{{ group.label }}</h2>
+                <enr-amount [cents]="group.net" tone="auto" size="sm" />
+              </header>
+            }
+            <enr-surface [flush]="true">
+              <enr-data-table
+                [rows]="group.items"
+                [columns]="tableColumns()"
+                [actionTemplate]="toggleAction"
+                actionLabel="Pago"
+                ariaLabel="Lançamentos"
+                (rowActivated)="open($event)"
+              />
+            </enr-surface>
+          </section>
+        }
+      </div>
+
+      <p class="transactions__count">
+        {{ filtered().length }} {{ filtered().length === 1 ? 'lançamento' : 'lançamentos' }}
+      </p>
+    }
+  </div>
+</enr-page-layout>
+
+<ng-template #descriptionCell let-t>
+  <span class="transactions__cell-description">
+    {{ t.description }}
+    @if (t.installment && !visibleColumns().includes('installment')) {
+      <small>{{ installment(t) }}</small>
+    }
+  </span>
+</ng-template>
+
+<ng-template #amountCell let-t>
+  <enr-amount [cents]="t.amount" [kind]="t.kind" size="sm" [muted]="t.status === 'pago'" />
+</ng-template>
+
+<ng-template #statusCell let-t>
+  <enr-badge
+    [label]="statusLabel(t)"
+    [variant]="statusVariant(t)"
+    [gradient]="false"
+    [pill]="true"
+  />
+</ng-template>
+
+<ng-template #categoryCell let-t>
+  @if (categoryName(t.categoryId); as name) {
+    <enr-badge [label]="name" [hue]="hue(t.categoryId)" [gradient]="false" [pill]="true" />
+  }
+</ng-template>
+
+<ng-template #toggleAction let-t>
+  <enr-icon-button
+    [icon]="t.status === 'pago' ? 'check_circle' : 'schedule'"
+    [ariaLabel]="
+      t.status === 'pago'
+        ? t.description + ': marcar como pendente'
+        : t.description + ': marcar como pago'
+    "
+    [tooltip]="t.status === 'pago' ? 'Marcar como pendente' : 'Marcar como pago'"
+    (pressed)="toggle(t)"
+  />
+</ng-template>

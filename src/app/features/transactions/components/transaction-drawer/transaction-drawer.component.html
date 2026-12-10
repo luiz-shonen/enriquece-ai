@@ -1,0 +1,163 @@
+<enr-drawer-panel
+  [heading]="heading()"
+  [eyebrow]="isEdit() ? (kind() === 'receita' ? 'Receita' : 'Despesa') : 'Novo lançamento'"
+  testId="transaction-drawer"
+  (closed)="closed.emit()"
+>
+  <form class="transaction-form" [formGroup]="form" (ngSubmit)="save()" id="transaction-form">
+    <enr-segmented-control
+      ariaLabel="Tipo"
+      [options]="kindOptions"
+      [value]="kind()"
+      (valueChange)="setKind($event)"
+    />
+
+    <enr-text-field
+      label="Descrição"
+      placeholder="Ex.: Netflix, Mercado, Salário"
+      testId="tx-description"
+      formControlName="description"
+      [required]="true"
+      [error]="fieldError(form.controls.description, 'Diga o que é')"
+    />
+    @if (typedInstallment(); as typed) {
+      <enr-button
+        class="transaction-form__suggestion"
+        variant="tonal"
+        icon="sell"
+        [compact]="true"
+        [label]="'Usar ' + typed.current + '/' + typed.total + ' como parcela'"
+        testId="tx-use-installment"
+        (pressed)="useTypedInstallment()"
+      />
+    }
+
+    <div class="transaction-form__row">
+      <enr-text-field
+        label="Valor (R$)"
+        placeholder="0,00"
+        inputMode="decimal"
+        testId="tx-amount"
+        formControlName="amount"
+        [mask]="maskMoney"
+        [required]="true"
+        [error]="amountError()"
+      />
+      <enr-date-field label="Vencimento" testId="tx-due" formControlName="dueDate" />
+    </div>
+
+    <enr-select-field
+      label="Mês"
+      testId="tx-month"
+      formControlName="month"
+      [options]="monthOptions()"
+      hint="O mês em que entra na conta, mesmo que vença em outro."
+    />
+
+    <enr-toggle
+      [label]="kind() === 'receita' ? 'Já recebida' : 'Já paga'"
+      testId="tx-paid"
+      [checked]="paid()"
+      (checkedChange)="paid.set($event)"
+    />
+
+    <div class="transaction-form__row">
+      <enr-select-field
+        label="Categoria"
+        testId="tx-category"
+        formControlName="categoryId"
+        [options]="categoryOptions()"
+      />
+      <enr-select-field
+        label="Forma de pagamento"
+        testId="tx-payment"
+        formControlName="paymentMethodId"
+        [options]="paymentOptions()"
+      />
+    </div>
+
+    <div class="transaction-form__group">
+      <span class="transaction-form__label" id="nature-label">Fixa ou variável</span>
+      <enr-segmented-control
+        ariaLabel="Fixa ou variável"
+        [options]="natureOptions"
+        [value]="nature()"
+        (valueChange)="setNature($event)"
+      />
+      @if (offerRepeat()) {
+        <enr-toggle
+          label="Lançar sozinha todo mês a partir deste"
+          testId="tx-repeat"
+          [checked]="repeatMonthly()"
+          (checkedChange)="repeatMonthly.set($event)"
+        />
+      }
+    </div>
+
+    <div class="transaction-form__group">
+      <enr-toggle
+        label="Parcelado"
+        testId="tx-installment"
+        [checked]="installmentOn()"
+        (checkedChange)="installmentOn.set($event)"
+      />
+      @if (installmentOn()) {
+        <div class="transaction-form__row transaction-form__row--compact">
+          <enr-text-field
+            label="Parcela"
+            type="number"
+            inputMode="numeric"
+            [min]="1"
+            testId="tx-installment-current"
+            formControlName="installmentCurrent"
+          />
+          <enr-text-field
+            label="de"
+            type="number"
+            inputMode="numeric"
+            [min]="2"
+            testId="tx-installment-total"
+            formControlName="installmentTotal"
+          />
+        </div>
+      }
+    </div>
+
+    <enr-textarea-field
+      label="Observações"
+      testId="tx-notes"
+      formControlName="notes"
+      [rows]="2"
+      [maxLength]="300"
+      [error]="fieldError(form.controls.notes, '')"
+    />
+  </form>
+
+  <ng-container enrDrawerActions>
+    @if (isEdit()) {
+      <enr-icon-button
+        icon="delete_outline"
+        variant="danger"
+        ariaLabel="Excluir lançamento"
+        tooltip="Excluir"
+        testId="tx-delete"
+        (pressed)="remove()"
+      />
+      <enr-icon-button
+        icon="content_copy"
+        ariaLabel="Copiar para o próximo mês"
+        tooltip="Copiar para o próximo mês"
+        testId="tx-duplicate"
+        (pressed)="duplicate()"
+      />
+    }
+    <enr-button
+      class="enr-drawer-save"
+      label="Salvar"
+      icon="save"
+      testId="tx-save"
+      [loading]="saving()"
+      (pressed)="save()"
+    />
+  </ng-container>
+</enr-drawer-panel>

@@ -1,0 +1,180 @@
+@use '../page';
+@use '../../shared/ui/tokens/semantic' as semantic;
+
+.transactions {
+  @include page.page;
+
+  &__header {
+    @include page.header;
+  }
+
+  &__eyebrow {
+    @include page.eyebrow;
+  }
+
+  &__title {
+    @include page.title;
+  }
+
+  &__header-actions {
+    @include page.actions;
+  }
+
+  &__totals {
+    background: var(--enr-surface);
+    border: 1px solid var(--enr-outline-variant);
+    border-radius: var(--enr-radius-card);
+    display: grid;
+    gap: var(--enr-space-sm);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+    padding: var(--enr-space-md);
+
+    @include semantic.tablet {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    div {
+      display: flex;
+      flex-direction: column;
+      gap: var(--enr-space-2xs);
+    }
+
+    dt {
+      color: var(--enr-on-surface-variant);
+      font: var(--enr-text-body-sm);
+      font-size: var(--enr-font-size-xs);
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+
+  &__filters {
+    display: flex;
+    flex-direction: column;
+    gap: var(--enr-space-sm);
+  }
+
+  &__filter-row {
+    display: grid;
+    gap: var(--enr-space-sm);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    @include semantic.desktop {
+      grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  &__search {
+    grid-column: 1 / -1;
+
+    @include semantic.desktop {
+      grid-column: auto;
+    }
+  }
+
+  // On a phone only the search shows until "Mais filtros" opens the rest.
+  &__filter-row:not(&__filter-row--open) > :not(.transactions__search) {
+    display: none;
+
+    @include semantic.desktop {
+      display: block;
+    }
+  }
+
+  &__more-filters {
+    @include semantic.desktop {
+      display: none;
+    }
+  }
+
+  &__filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--enr-space-xs);
+    justify-content: flex-end;
+  }
+
+  &__columns-hint {
+    color: var(--enr-on-surface-variant);
+    font: var(--enr-text-body-sm);
+    margin: 0 0 var(--enr-space-sm);
+  }
+
+  &__columns {
+    display: grid;
+    gap: var(--enr-space-2xs) var(--enr-space-md);
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  }
+
+  &__skeleton {
+    block-size: 16rem;
+    border-radius: var(--enr-radius-card);
+  }
+
+  // Cards on a phone and a tablet; the table from the desktop breakpoint.
+  &__cards,
+  &__tables {
+    display: flex;
+    flex-direction: column;
+    gap: var(--enr-space-lg);
+  }
+
+  &__tables {
+    display: none;
+  }
+
+  @include semantic.desktop {
+    &__cards {
+      display: none;
+    }
+
+    &__tables {
+      display: flex;
+    }
+  }
+
+  &__group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--enr-space-xs);
+  }
+
+  &__group-header {
+    align-items: baseline;
+    display: flex;
+    justify-content: space-between;
+    padding-inline: var(--enr-space-xs);
+
+    h2 {
+      color: var(--enr-on-surface-variant);
+      font: var(--enr-text-label);
+      letter-spacing: var(--enr-letter-spacing-wide);
+      margin: 0;
+      text-transform: uppercase;
+    }
+  }
+
+  &__list {
+    @include page.row-list;
+  }
+
+  &__cell-description {
+    font-weight: var(--enr-font-weight-semibold);
+
+    small {
+      color: var(--enr-on-surface-variant);
+      font-weight: var(--enr-font-weight-regular);
+      margin-inline-start: var(--enr-space-xs);
+    }
+  }
+
+  &__count {
+    color: var(--enr-on-surface-variant);
+    font: var(--enr-text-body-sm);
+    margin: 0;
+    text-align: center;
+  }
+}

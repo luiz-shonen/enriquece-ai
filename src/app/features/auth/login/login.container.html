@@ -1,0 +1,103 @@
+<main class="login" data-testid="login-page">
+  <enr-surface variant="card" class="login__card">
+    <div class="login__card-content">
+      <div class="login__intro">
+        <p class="login__brand">
+          <enr-logo size="lg" />
+        </p>
+        <!-- The app's headline style: bold, the last word in the highlight gradient. -->
+        <h1 class="login__title" data-testid="login-title">
+          Seu dinheiro, claro e
+          <span class="login__highlight">organizado</span>
+        </h1>
+      </div>
+
+      <ul class="login__features" aria-label="O que dá para fazer">
+        @for (feature of features; track feature.icon) {
+          <li class="login__feature" [style.--login-i]="$index">
+            <span class="login__feature-icon" aria-hidden="true">
+              <enr-icon [name]="feature.icon" size="sm" color="currentColor" />
+            </span>
+            {{ feature.text }}
+          </li>
+        }
+      </ul>
+
+      @if (errorMessage(); as error) {
+        <div class="login__error" role="alert" data-testid="login-error-alert">
+          <enr-icon name="error" color="currentColor" />
+          {{ error }}
+        </div>
+      }
+
+      @if (emailSignIn()) {
+        <form [formGroup]="form" (ngSubmit)="submit()" class="login__form" id="login-form">
+          <enr-text-field
+            label="E-mail"
+            type="email"
+            placeholder="seu@email.com"
+            testId="login-email-input"
+            formControlName="email"
+            [error]="
+              !form.controls.email.touched
+                ? ''
+                : form.controls.email.hasError('required')
+                  ? 'E-mail é obrigatório'
+                  : form.controls.email.hasError('valueObject')
+                    ? 'Digite um e-mail válido'
+                    : ''
+            "
+          />
+          <enr-text-field
+            label="Senha"
+            type="password"
+            placeholder="Sua senha"
+            testId="login-password-input"
+            formControlName="password"
+            [passwordVisible]="!hidePassword()"
+            (togglePasswordVisibility)="hidePassword.set(!hidePassword())"
+            [error]="
+              !form.controls.password.touched
+                ? ''
+                : form.controls.password.hasError('required')
+                  ? 'Senha é obrigatória'
+                  : form.controls.password.hasError('minlength')
+                    ? 'Mínimo 6 caracteres'
+                    : ''
+            "
+          />
+          <enr-button
+            type="submit"
+            data-testid="login-submit-btn"
+            label="Entrar"
+            [disabled]="form.invalid || loading()"
+            [loading]="loading()"
+            [fullWidth]="true"
+          />
+        </form>
+        <div class="login__divider"><span class="login__divider-text">ou</span></div>
+      }
+
+      <div class="login__actions">
+        <enr-button
+          [disabled]="loading()"
+          data-testid="google-login-btn"
+          label="Entrar com Google"
+          variant="primary"
+          [fullWidth]="true"
+          imageSrc="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+          (pressed)="loginWithGoogle()"
+        />
+        <enr-button
+          data-testid="demo-login-btn"
+          label="Experimentar sem conta"
+          icon="science"
+          variant="secondary"
+          [fullWidth]="true"
+          (pressed)="tryDemo()"
+        />
+        <p class="login__hint">A demonstração usa dados de exemplo e fica só neste navegador.</p>
+      </div>
+    </div>
+  </enr-surface>
+</main>

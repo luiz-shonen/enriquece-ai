@@ -1,0 +1,164 @@
+<enr-page-layout>
+  <div class="settings" data-testid="settings-page">
+    <header class="settings__header">
+      <div>
+        <p class="settings__eyebrow">Do seu jeito</p>
+        <h1 class="settings__title">Ajustes</h1>
+      </div>
+    </header>
+
+    <enr-surface testId="account-card">
+      <div class="settings__account">
+        <enr-avatar
+          [name]="displayName() || user()?.email || ''"
+          [photoUrl]="user()?.photoURL ?? null"
+        />
+        <div class="settings__account-text">
+          <strong>{{ displayName() || 'Sua conta' }}</strong>
+          <span>{{ isDemo() ? 'Demonstração · dados só neste navegador' : user()?.email }}</span>
+        </div>
+        <enr-button
+          [label]="isDemo() ? 'Sair da demonstração' : 'Sair'"
+          icon="logout"
+          variant="text"
+          testId="logout-btn"
+          (pressed)="logout()"
+        />
+      </div>
+    </enr-surface>
+
+    <enr-section title="Aparência" icon="palette">
+      <enr-surface>
+        <enr-segmented-control
+          ariaLabel="Tema"
+          [options]="themeOptions"
+          [value]="theme.mode()"
+          (valueChange)="setTheme($event)"
+        />
+      </enr-surface>
+    </enr-section>
+
+    <enr-section title="Lançamentos" icon="receipt_long">
+      <enr-surface>
+        <div class="settings__stack">
+          <enr-toggle
+            label="Lançar as fixas sozinhas no mês atual e no próximo"
+            testId="auto-launch"
+            [checked]="settings().autoLaunchRecurring"
+            (checkedChange)="setAutoLaunch($event)"
+          />
+          <enr-select-field
+            label="Agrupar a lista por"
+            testId="settings-grouping"
+            [options]="groupingOptions"
+            [value]="settings().grouping"
+            (valueChange)="setGrouping($event)"
+          />
+          <fieldset class="settings__fieldset">
+            <legend>Detalhes que aparecem em cada lançamento</legend>
+            <div class="settings__columns">
+              @for (column of columnChoices; track column.id) {
+                <enr-checkbox
+                  [label]="column.label"
+                  [testId]="'settings-column-' + column.id"
+                  [checked]="settings().visibleColumns.includes(column.id)"
+                  (checkedChange)="toggleColumn(column.id, $event)"
+                />
+              }
+            </div>
+          </fieldset>
+        </div>
+      </enr-surface>
+    </enr-section>
+
+    @for (
+      block of [
+        { title: 'Categorias de despesa', kind: 'despesa', items: expenseCategories() },
+        { title: 'Categorias de receita', kind: 'receita', items: incomeCategories() },
+      ];
+      track block.kind
+    ) {
+      <enr-section [title]="block.title" icon="category" [count]="block.items.length">
+        <enr-button
+          enrSectionActions
+          label="Nova"
+          icon="add"
+          variant="text"
+          [compact]="true"
+          [testId]="'new-category-' + block.kind"
+          (pressed)="newCategory(block.kind === 'receita' ? 'receita' : 'despesa')"
+        />
+        <enr-surface [flush]="true">
+          <ul class="settings__list">
+            @for (category of block.items; track category.id) {
+              <li>
+                <enr-list-row testId="category-item" (pressed)="editCategory(category)">
+                  <span class="settings__dot" [style.background]="hueColor(category.hue)"></span>
+                  <span class="settings__item-text">
+                    <span>{{ category.name }}</span>
+                    @if (budgetLabel(category); as budget) {
+                      <small>{{ budget }}</small>
+                    }
+                  </span>
+                  <enr-icon
+                    enrRowTrailing
+                    name="chevron_right"
+                    size="sm"
+                    color="var(--enr-on-surface-variant)"
+                  />
+                </enr-list-row>
+              </li>
+            } @empty {
+              <li class="settings__empty">Nenhuma categoria ainda.</li>
+            }
+          </ul>
+        </enr-surface>
+      </enr-section>
+    }
+
+    <enr-section title="Formas de pagamento" icon="credit_card" [count]="methods().length">
+      <enr-button
+        enrSectionActions
+        label="Nova"
+        icon="add"
+        variant="text"
+        [compact]="true"
+        testId="new-method"
+        (pressed)="newMethod()"
+      />
+      <enr-surface [flush]="true">
+        <ul class="settings__list">
+          @for (method of methods(); track method.id) {
+            <li>
+              <enr-list-row testId="method-item" (pressed)="editMethod(method)">
+                <span class="settings__dot" [style.background]="hueColor(method.hue)"></span>
+                <span class="settings__item-text">
+                  <span>{{ methodLabel(method) }}</span>
+                  <small>{{ typeLabels[method.type] }}</small>
+                </span>
+                <enr-icon
+                  enrRowTrailing
+                  name="chevron_right"
+                  size="sm"
+                  color="var(--enr-on-surface-variant)"
+                />
+              </enr-list-row>
+            </li>
+          } @empty {
+            <li class="settings__empty">Cadastre cartões, contas e Pix de cada pessoa da casa.</li>
+          }
+        </ul>
+      </enr-surface>
+    </enr-section>
+
+    @if (isSuperAdmin()) {
+      <enr-button
+        label="Design system"
+        icon="palette"
+        variant="text"
+        testId="open-design-system"
+        (pressed)="openDesignSystem()"
+      />
+    }
+  </div>
+</enr-page-layout>

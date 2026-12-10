@@ -1,0 +1,53 @@
+<enr-drawer-panel
+  [heading]="isEdit() ? 'Editar categoria' : 'Nova categoria'"
+  testId="category-drawer"
+  (closed)="closed.emit()"
+>
+  <form class="transaction-form" [formGroup]="form" (ngSubmit)="save()">
+    <enr-segmented-control
+      ariaLabel="Categoria de"
+      [options]="kindOptions"
+      [value]="kind()"
+      (valueChange)="kind.set($event === 'receita' ? 'receita' : 'despesa')"
+    />
+    <enr-text-field
+      label="Nome"
+      placeholder="Ex.: Mercado, Pets, Academia"
+      testId="category-name"
+      formControlName="name"
+      [required]="true"
+      [error]="fieldError(form.controls.name, 'Dê um nome')"
+    />
+    <enr-swatch-picker [options]="hueOptions" [value]="hue()" (valueChange)="setHue($event)" />
+    @if (kind() === 'despesa') {
+      <enr-text-field
+        label="Limite por mês (R$)"
+        placeholder="Sem limite"
+        inputMode="decimal"
+        testId="category-budget"
+        formControlName="budget"
+        [mask]="maskMoney"
+        hint="Opcional. O painel avisa quando chegar perto ou passar."
+      />
+    }
+  </form>
+
+  <ng-container enrDrawerActions>
+    @if (isEdit()) {
+      <enr-button
+        label="Excluir"
+        icon="delete_outline"
+        variant="danger-text"
+        testId="category-delete"
+        (pressed)="remove()"
+      />
+    }
+    <enr-button
+      label="Salvar"
+      icon="save"
+      testId="category-save"
+      [loading]="saving()"
+      (pressed)="save()"
+    />
+  </ng-container>
+</enr-drawer-panel>

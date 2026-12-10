@@ -1,0 +1,193 @@
+.login {
+  align-items: center;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: clamp(var(--enr-space-sm), 4dvh, var(--enr-space-xl)) var(--enr-space-md);
+
+  &__card {
+    animation: login-card-in 0.6s var(--enr-motion-ease-emphasized) both;
+    flex: none;
+    max-width: 440px;
+    width: 100%;
+  }
+
+  &__card-content {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(var(--enr-space-sm), 3dvh, var(--enr-space-lg));
+    padding: clamp(var(--enr-space-md), 3dvh, var(--enr-space-lg)) var(--enr-space-md);
+  }
+
+  &__intro {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: var(--enr-space-sm);
+    text-align: center;
+  }
+
+  &__brand {
+    margin: 0 0 var(--enr-space-xs);
+  }
+
+  &__title {
+    animation: login-rise 0.5s 0.2s var(--enr-motion-ease-emphasized) both;
+    color: var(--enr-on-surface);
+    font-family: var(--enr-font-display);
+    font-size: var(--enr-font-size-2xl);
+    font-weight: var(--enr-font-weight-bold);
+    letter-spacing: var(--enr-letter-spacing-tight);
+    line-height: var(--enr-line-height-tight);
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  // "organizado" keeps a slow shine running through its gradient.
+  &__highlight {
+    animation: login-shine 4s linear infinite;
+    background: var(--enr-gradient-highlight);
+    -webkit-background-clip: text;
+    background-clip: text;
+    background-size: 200% 100%;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+
+  // What the app does, one line each, with the icon squares of the rest of the app.
+  &__features {
+    border-block: 1px solid var(--enr-outline-variant);
+    display: flex;
+    flex-direction: column;
+    gap: var(--enr-space-sm);
+    list-style: none;
+    margin: 0;
+    padding: var(--enr-space-md) var(--enr-space-xs);
+
+    // A short screen keeps the logo, the headline and the buttons.
+    @media (height < 620px) {
+      display: none;
+    }
+  }
+
+  &__feature {
+    align-items: center;
+    animation: login-slide 0.45s calc(0.35s + var(--login-i, 0) * 0.12s)
+      var(--enr-motion-ease-emphasized) both;
+    color: var(--enr-on-surface);
+    display: flex;
+    font: var(--enr-text-body-sm);
+    gap: var(--enr-space-sm);
+  }
+
+  &__feature-icon {
+    align-items: center;
+    background: var(--enr-primary-container);
+    block-size: var(--enr-space-xl);
+    border-radius: var(--enr-radius-sm);
+    color: var(--enr-on-primary-container);
+    display: inline-flex;
+    flex: none;
+    inline-size: var(--enr-space-xl);
+    justify-content: center;
+  }
+
+  &__error {
+    align-items: center;
+    background: var(--enr-error-container);
+    border-radius: var(--enr-radius-sm);
+    color: var(--enr-on-error-container);
+    display: flex;
+    font: var(--enr-text-body-sm);
+    gap: var(--enr-space-sm);
+    padding: var(--enr-space-sm) var(--enr-space-md);
+  }
+
+  &__form,
+  &__actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--enr-space-sm);
+  }
+
+  &__form {
+    gap: var(--enr-space-md);
+  }
+
+  &__hint {
+    color: var(--enr-on-surface-variant);
+    font: var(--enr-text-body-sm);
+    font-size: var(--enr-font-size-xs);
+    margin: 0;
+    text-align: center;
+  }
+
+  &__divider {
+    align-items: center;
+    color: var(--enr-on-surface-variant);
+    display: flex;
+    font: var(--enr-text-body-sm);
+    gap: var(--enr-space-sm);
+
+    &::before,
+    &::after {
+      background: var(--enr-outline-variant);
+      block-size: 1px;
+      content: '';
+      flex: 1;
+    }
+  }
+}
+
+@keyframes login-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes login-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes login-shine {
+  to {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes login-slide {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login__card,
+  .login__title,
+  .login__highlight,
+  .login__feature {
+    animation: none;
+  }
+}

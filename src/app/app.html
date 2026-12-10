@@ -1,0 +1,153 @@
+<mat-sidenav-container class="app-sidenav-container">
+  <mat-sidenav
+    #drawer
+    [position]="drawerService.drawerType() === 'navigation' ? 'start' : 'end'"
+    mode="over"
+    [opened]="drawerService.isOpen()"
+    (closed)="drawerService.close()"
+    class="app-sidenav-drawer"
+    [class.app-sidenav-drawer--navigation]="drawerService.drawerType() === 'navigation'"
+  >
+    @if (drawerService.request(); as request) {
+      @switch (request.kind) {
+        @case ('navigation') {
+          <app-navigation-drawer
+            [isAuthenticated]="isAuthenticated()"
+            [isSuperAdmin]="isSuperAdmin()"
+            [displayName]="displayName()"
+            [email]="user()?.email ?? ''"
+            [photoUrl]="user()?.photoURL ?? null"
+            [activeRoute]="currentUrl()"
+            [themeMode]="themeService.mode()"
+            [isDesignSystemNavigation]="true"
+            (themeChange)="themeService.setMode($event)"
+            (logout)="logout()"
+            (closed)="drawerService.close()"
+          />
+        }
+        @case ('transaction') {
+          <app-transaction-drawer [data]="request.data" (closed)="drawerService.close()" />
+        }
+        @case ('recurring') {
+          <app-recurring-drawer [data]="request.data" (closed)="drawerService.close()" />
+        }
+        @case ('category') {
+          <app-category-drawer [data]="request.data" (closed)="drawerService.close()" />
+        }
+        @case ('paymentMethod') {
+          <app-payment-method-drawer [data]="request.data" (closed)="drawerService.close()" />
+        }
+      }
+    }
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <div class="app-backdrop" aria-hidden="true"></div>
+    @if (showHeader()) {
+      <mat-toolbar class="app-toolbar" role="banner">
+        <div class="app-toolbar__start">
+          @if (isDesignSystemPage()) {
+            <!-- The design system catalog keeps its section index in a drawer. -->
+            <enr-icon-button
+              ariaLabel="Abrir menu de navegação"
+              icon="menu"
+              testId="navigation-menu-trigger"
+              (pressed)="openNavigation($event)"
+            />
+          } @else if (backRoute(); as backRoute) {
+            <enr-icon-button
+              ariaLabel="Voltar"
+              icon="arrow_back"
+              testId="header-back-btn"
+              (pressed)="goBack(backRoute)"
+            />
+          }
+          <a
+            routerLink="/"
+            class="app-toolbar__brand"
+            [class.app-toolbar__brand--inset]="!backRoute() && !isDesignSystemPage()"
+            aria-label="Enriquece aí · ir para o painel"
+          >
+            <enr-logo [markOnPhone]="true" />
+          </a>
+        </div>
+
+        @if (isAuthenticated()) {
+          <enr-nav-bar
+            class="app-toolbar__nav"
+            layout="header"
+            [items]="navItems"
+            [activeRoute]="currentUrl()"
+          />
+        }
+
+        <div class="app-toolbar__end">
+          <enr-theme-toggle
+            [dark]="themeService.isDark()"
+            (darkChange)="themeService.setMode($event ? 'dark' : 'light')"
+          />
+          @if (isAuthenticated()) {
+            <a
+              routerLink="/ajustes"
+              class="app-toolbar__avatar"
+              data-testid="header-profile-link"
+              matTooltip="Ajustes e conta"
+              [attr.aria-label]="'Ajustes e conta · ' + (displayName() || user()?.email || '')"
+              [attr.aria-current]="currentUrl().startsWith('/ajustes') ? 'page' : null"
+            >
+              <enr-avatar
+                [name]="displayName() || user()?.email || ''"
+                [photoUrl]="user()?.photoURL ?? null"
+              />
+            </a>
+          } @else {
+            <enr-button
+              label="Entrar"
+              icon="login"
+              variant="secondary"
+              testId="header-login-btn"
+              (pressed)="navigate('/login')"
+            />
+          }
+        </div>
+      </mat-toolbar>
+    }
+
+    @if (isDemo() && showHeader()) {
+      <div class="app-demo-banner" role="note" data-testid="demo-banner">
+        <span>Demonstração · dados só neste navegador</span>
+        <button type="button" (click)="logout()">Sair</button>
+      </div>
+    }
+
+    @if (isOffline()) {
+      <div class="app-offline-banner" role="alert" aria-live="assertive">
+        <enr-icon name="cloud_off" color="currentColor" />
+        Você está offline. As mudanças são enviadas quando a conexão voltar.
+      </div>
+    }
+
+    <main class="app-content" [class.app-content--with-nav]="showBottomNav()" role="main">
+      <router-outlet />
+    </main>
+
+    @if (showBottomNav()) {
+      <enr-nav-bar
+        class="app-bottom-nav"
+        layout="bottom"
+        [items]="navItems"
+        [activeRoute]="currentUrl()"
+      />
+    }
+
+    @if (isSuperAdmin()) {
+      <p
+        class="app-version"
+        data-testid="app-version"
+        [class.app-version--above-nav]="showBottomNav()"
+      >
+        {{ versionLabel }}
+      </p>
+    }
+  </mat-sidenav-content>
+</mat-sidenav-container>

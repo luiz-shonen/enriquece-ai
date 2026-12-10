@@ -1,0 +1,45 @@
+// The forms in the side drawers (lançamento, fixa, categoria, forma de pagamento).
+@use '../shared/ui/tokens/semantic' as semantic;
+
+@mixin styles() {
+  :host {
+    block-size: 100%;
+    display: block;
+  }
+
+  .transaction-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--enr-space-md);
+  }
+
+  .transaction-form__row {
+    display: grid;
+    gap: var(--enr-space-md);
+
+    @include semantic.tablet {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    &--compact {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .transaction-form__group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--enr-space-sm);
+  }
+
+  .transaction-form__label {
+    color: var(--enr-on-surface-variant);
+    font: var(--enr-text-body-sm);
+    font-weight: var(--enr-font-weight-semibold);
+  }
+
+  .transaction-form__suggestion {
+    align-self: flex-start;
+    margin-block-start: calc(var(--enr-space-sm) * -1);
+  }
+}

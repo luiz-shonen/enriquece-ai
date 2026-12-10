@@ -1,0 +1,316 @@
+<section id="colors" class="enr-ds-section" aria-labelledby="colors-title">
+  <div class="enr-ds-section__heading">
+    <p class="enr-ds-section__eyebrow">02 · cores</p>
+    <h2 id="colors-title">Uma paleta semântica, expressiva e legível em qualquer tema.</h2>
+  </div>
+
+  <div class="enr-ds-token-grid">
+    <article class="enr-ds-token-card enr-ds-token-card--primary">
+      <span>Primary</span>
+      <strong>Convite e foco</strong>
+      <code>--enr-primary</code>
+    </article>
+    <article class="enr-ds-token-card enr-ds-token-card--secondary">
+      <span>Secondary</span>
+      <strong>Calor e destaque</strong>
+      <code>--enr-secondary</code>
+    </article>
+    <article class="enr-ds-token-card enr-ds-token-card--tertiary">
+      <span>Tertiary</span>
+      <strong>Ar e frescor</strong>
+      <code>--enr-tertiary</code>
+    </article>
+    <article class="enr-ds-token-card enr-ds-token-card--glass">
+      <span>Glass</span>
+      <strong>Vidro discreto</strong>
+      <code>--enr-glass-bg</code>
+    </article>
+    <article class="enr-ds-token-card enr-ds-token-card--success">
+      <span>Success</span>
+      <strong>Confirmação</strong>
+      <code>--enr-gradient-confirmation</code>
+    </article>
+    <article class="enr-ds-token-card enr-ds-token-card--error">
+      <span>Error</span>
+      <strong>Correção</strong>
+      <code>--enr-error</code>
+    </article>
+  </div>
+  <app-design-system-code-example label="Uso recomendado" [code]="examples().colors" />
+</section>
+
+<section id="typography" class="enr-ds-section" aria-labelledby="typography-title">
+  <div class="enr-ds-section__heading">
+    <p class="enr-ds-section__eyebrow">03 · tipografia</p>
+    <h2 id="typography-title">
+      Uma voz editorial para títulos, uma interface limpa para o restante.
+    </h2>
+  </div>
+
+  <div class="enr-ds-typography-grid">
+    <article class="enr-ds-type-card enr-ds-type-card--display">
+      <span class="enr-ds-type-card__eyebrow">Display</span>
+      <p class="enr-ds-type-card__sample">Celebrações que ficam na memória.</p>
+      <strong>Fredoka</strong>
+      <small>Títulos editoriais, heróis e chamadas de alto impacto.</small>
+      <code>--enr-font-display</code>
+    </article>
+
+    <article class="enr-ds-type-card">
+      <span class="enr-ds-type-card__eyebrow">Interface</span>
+      <p class="enr-ds-type-card__sample enr-ds-type-card__sample--body">
+        Organize cada detalhe com clareza e ritmo.
+      </p>
+      <strong>Plus Jakarta Sans</strong>
+      <small>Texto, ações, formulários e dados. É a fonte padrão de toda a aplicação.</small>
+      <code>--enr-font-body</code>
+    </article>
+
+    <article class="enr-ds-type-card">
+      <span class="enr-ds-type-card__eyebrow">Código e tokens</span>
+      <p class="enr-ds-type-card__sample enr-ds-type-card__sample--mono">--enr-primary: #ff4d94;</p>
+      <strong>JetBrains Mono</strong>
+      <small>Tokens, exemplos de código e rótulos técnicos no catálogo.</small>
+      <code>--enr-font-mono</code>
+    </article>
+  </div>
+
+  <div class="enr-ds-type-scale" aria-label="Escala tipográfica">
+    <div><span>Display</span><strong>clamp(36px, 5vw, 72px)</strong><small>600 / 1.03</small></div>
+    <div><span>Heading</span><strong>clamp(26px, 3vw, 40px)</strong><small>600 / 1.12</small></div>
+    <div><span>Body</span><strong>16px</strong><small>400–600 / 1.6</small></div>
+    <div><span>Label</span><strong>12px</strong><small>800 / 0.12em</small></div>
+  </div>
+  <app-design-system-code-example label="Uso recomendado" [code]="examples().typography" />
+</section>
+
+<section id="iconography" class="enr-ds-section" aria-labelledby="iconography-title">
+  <div class="enr-ds-section__heading">
+    <p class="enr-ds-section__eyebrow">04 · iconografia</p>
+    <h2 id="iconography-title">Material Icons, com nomes semânticos e uma API tipada.</h2>
+  </div>
+
+  <div class="enr-ds-icon-grid" aria-label="Exemplos de ícones Material">
+    <article><enr-icon name="event" size="lg" /><strong>Evento</strong><code>event</code></article>
+    <article>
+      <enr-icon name="schedule" size="lg" /><strong>Horário</strong><code>schedule</code>
+    </article>
+    <article>
+      <enr-icon name="share" size="lg" /><strong>Compartilhar</strong><code>share</code>
+    </article>
+    <article><enr-icon name="info" size="lg" /><strong>Feedback</strong><code>info</code></article>
+  </div>
+  <app-design-system-code-example label="Uso recomendado" [code]="examples().iconography" />
+</section>
+
+<section id="money" class="enr-ds-section" aria-labelledby="money-title">
+  <div class="enr-ds-section__heading">
+    <p class="enr-ds-section__eyebrow">05 · dinheiro</p>
+    <h2 id="money-title">Cada cor de dinheiro tem um só sentido.</h2>
+  </div>
+
+  <div class="enr-ds-money">
+    <enr-surface>
+      <div class="enr-ds-money__amounts">
+        <enr-amount [cents]="550000" kind="receita" />
+        <enr-amount [cents]="5200" kind="despesa" />
+        <enr-amount [cents]="-123456" tone="auto" />
+        <enr-amount [cents]="1441728" size="lg" />
+      </div>
+    </enr-surface>
+    <enr-surface>
+      <enr-bar-list
+        ariaLabel="Exemplo de despesas por categoria"
+        [items]="[
+          {
+            id: 'cartao',
+            label: 'Cartão de crédito',
+            color: 'var(--enr-hue-indigo)',
+            value: 1173800,
+            valueLabel: 'R$ 11.738,00',
+            caption: '58% das despesas',
+          },
+          {
+            id: 'carro',
+            label: 'Transporte',
+            color: 'var(--enr-hue-blue)',
+            value: 383854,
+            valueLabel: 'R$ 3.838,54',
+            limit: 400000,
+          },
+          {
+            id: 'mercado',
+            label: 'Mercado',
+            color: 'var(--enr-hue-lime)',
+            value: 162340,
+            valueLabel: 'R$ 1.623,40',
+          },
+        ]"
+      />
+    </enr-surface>
+    <enr-surface>
+      <enr-month-chart
+        [points]="[
+          { label: 'set/26', income: 1441728, expense: 1650000, description: '' },
+          { label: 'out/26', income: 1441728, expense: 1720000, description: '' },
+          { label: 'nov/26', income: 1441728, expense: 2108000, description: '' },
+        ]"
+      />
+    </enr-surface>
+  </div>
+</section>
+
+<section id="tokens" class="enr-ds-section" aria-labelledby="tokens-title">
+  <div class="enr-ds-section__heading">
+    <p class="enr-ds-section__eyebrow">06 · tokens</p>
+    <h2 id="tokens-title">
+      Valores semânticos que deixam a aplicação personalizável, sem CSS ad hoc.
+    </h2>
+  </div>
+
+  <div class="enr-ds-foundation-grid">
+    <article>
+      <span>Cor</span><strong>Marca e estados</strong><code>--enr-primary · --enr-success</code>
+    </article>
+    <article>
+      <span>Gradiente</span><strong>Acento opcional</strong><code>--enr-gradient-primary</code>
+    </article>
+    <article>
+      <span>Superfície</span><strong>Vidro e contraste</strong><code>--enr-glass-bg</code>
+    </article>
+    <article>
+      <span>Tipo</span><strong>Funções tipográficas</strong><code>--enr-font-body</code>
+    </article>
+  </div>
+  <app-design-system-code-example label="Uso recomendado" [code]="examples().tokens" />
+</section>
+
+<section id="spacing" class="enr-ds-section" aria-labelledby="spacing-title">
+  <div class="enr-ds-section__heading">
+    <p class="enr-ds-section__eyebrow">07 · espaçamento e dimensões</p>
+    <h2 id="spacing-title">
+      Escala de espaçamento estandardizada e cantos consistentes para toda a aplicação.
+    </h2>
+  </div>
+
+  <enr-surface variant="panel" class="enr-ds-panel-card">
+    <h3 class="enr-ds-subsection-title">Escala de espaçamento (--enr-space-*)</h3>
+    <div class="enr-ds-spacing-list" aria-label="Escala de espaçamento">
+      <div class="enr-ds-spacing-row">
+        <span class="enr-ds-spacing-token">--enr-space-2xs</span>
+        <span class="enr-ds-spacing-value">2px</span>
+        <div class="enr-ds-spacing-bar-container">
+          <div class="enr-ds-spacing-bar enr-ds-spacing-bar--2xs"></div>
+        </div>
+      </div>
+      <div class="enr-ds-spacing-row">
+        <span class="enr-ds-spacing-token">--enr-space-xs</span>
+        <span class="enr-ds-spacing-value">4px</span>
+        <div class="enr-ds-spacing-bar-container">
+          <div class="enr-ds-spacing-bar enr-ds-spacing-bar--xs"></div>
+        </div>
+      </div>
+      <div class="enr-ds-spacing-row">
+        <span class="enr-ds-spacing-token">--enr-space-sm</span>
+        <span class="enr-ds-spacing-value">8px</span>
+        <div class="enr-ds-spacing-bar-container">
+          <div class="enr-ds-spacing-bar enr-ds-spacing-bar--sm"></div>
+        </div>
+      </div>
+      <div class="enr-ds-spacing-row">
+        <span class="enr-ds-spacing-token">--enr-space-md</span>
+        <span class="enr-ds-spacing-value">16px</span>
+        <div class="enr-ds-spacing-bar-container">
+          <div class="enr-ds-spacing-bar enr-ds-spacing-bar--md"></div>
+        </div>
+      </div>
+      <div class="enr-ds-spacing-row">
+        <span class="enr-ds-spacing-token">--enr-space-lg</span>
+        <span class="enr-ds-spacing-value">24px</span>
+        <div class="enr-ds-spacing-bar-container">
+          <div class="enr-ds-spacing-bar enr-ds-spacing-bar--lg"></div>
+        </div>
+      </div>
+      <div class="enr-ds-spacing-row">
+        <span class="enr-ds-spacing-token">--enr-space-xl</span>
+        <span class="enr-ds-spacing-value">32px</span>
+        <div class="enr-ds-spacing-bar-container">
+          <div class="enr-ds-spacing-bar enr-ds-spacing-bar--xl"></div>
+        </div>
+      </div>
+      <div class="enr-ds-spacing-row">
+        <span class="enr-ds-spacing-token">--enr-space-2xl</span>
+        <span class="enr-ds-spacing-value">48px</span>
+        <div class="enr-ds-spacing-bar-container">
+          <div class="enr-ds-spacing-bar enr-ds-spacing-bar--2xl"></div>
+        </div>
+      </div>
+      <div class="enr-ds-spacing-row">
+        <span class="enr-ds-spacing-token">--enr-space-3xl</span>
+        <span class="enr-ds-spacing-value">64px</span>
+        <div class="enr-ds-spacing-bar-container">
+          <div class="enr-ds-spacing-bar enr-ds-spacing-bar--3xl"></div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="enr-ds-subsection-title">Raio de borda (--enr-radius-*)</h3>
+    <div class="enr-ds-radius-grid" aria-label="Amostras de raio de borda">
+      <div class="enr-ds-radius-card enr-ds-radius-card--xs">
+        <strong>Micro</strong>
+        <code>--enr-radius-xs</code>
+        <small>0.375rem (6px)</small>
+      </div>
+      <div class="enr-ds-radius-card enr-ds-radius-card--sm">
+        <strong>Small</strong>
+        <code>--enr-radius-sm</code>
+        <small>0.75rem (12px)</small>
+      </div>
+      <div class="enr-ds-radius-card enr-ds-radius-card--md">
+        <strong>Medium</strong>
+        <code>--enr-radius-md</code>
+        <small>1rem (16px)</small>
+      </div>
+      <div class="enr-ds-radius-card enr-ds-radius-card--lg">
+        <strong>Large</strong>
+        <code>--enr-radius-lg</code>
+        <small>1.25rem (20px)</small>
+      </div>
+      <div class="enr-ds-radius-card enr-ds-radius-card--xl">
+        <strong>Extra Large</strong>
+        <code>--enr-radius-xl</code>
+        <small>1.75rem (28px)</small>
+      </div>
+      <div class="enr-ds-radius-card enr-ds-radius-card--pill">
+        <strong>Pill</strong>
+        <code>--enr-radius-full</code>
+        <small>9999px</small>
+      </div>
+    </div>
+
+    <h3 class="enr-ds-subsection-title">Elevações & Sombras (--enr-shadow-*)</h3>
+    <div class="enr-ds-shadow-grid" aria-label="Amostras de sombras e elevações">
+      <div class="enr-ds-shadow-card enr-ds-shadow-card--xs">
+        <strong>Micro</strong>
+        <code>--enr-shadow-xs</code>
+        <small>Badges & Chips</small>
+      </div>
+      <div class="enr-ds-shadow-card enr-ds-shadow-card--sm">
+        <strong>Small</strong>
+        <code>--enr-shadow-sm</code>
+        <small>Cards Sutis</small>
+      </div>
+      <div class="enr-ds-shadow-card enr-ds-shadow-card--md">
+        <strong>Medium</strong>
+        <code>--enr-shadow-md</code>
+        <small>Hover Lifts & Abas</small>
+      </div>
+      <div class="enr-ds-shadow-card enr-ds-shadow-card--lg">
+        <strong>Large</strong>
+        <code>--enr-shadow-lg</code>
+        <small>Drawers & Modais</small>
+      </div>
+    </div>
+  </enr-surface>
+  <app-design-system-code-example label="Uso recomendado" [code]="examples().spacing" />
+</section>

@@ -1,0 +1,462 @@
+<div class="enr-material-showcase">
+  <main class="enr-ds-main" aria-label="Catálogo de componentes Angular Material">
+    <header class="enr-ds-topbar">
+      <div>
+        <p class="enr-ds-topbar__eyebrow">Design system</p>
+        <h1 class="enr-ds-topbar__title">Convites que dão vontade de confirmar.</h1>
+        <p class="enr-ds-topbar__copy">
+          Uma direção editorial, tátil e calorosa para validar antes de qualquer migração de
+          componentes.
+        </p>
+      </div>
+    </header>
+
+    <section id="overview" class="enr-ds-section" aria-labelledby="overview-title">
+      <div class="enr-ds-section__heading">
+        <p class="enr-ds-section__eyebrow">01 · visão geral</p>
+        <h2 id="overview-title">Um sistema leve, humano e longe do visual genérico.</h2>
+      </div>
+
+      <enr-surface variant="hero" [atmosphere]="true" class="enr-ds-hero-card">
+        <div class="enr-ds-hero-card__content">
+          <div class="enr-ds-hero-card__identity">
+            <span class="enr-ds-hero-card__date">24 JUN</span>
+            <div>
+              <p class="enr-ds-hero-card__eyebrow">Prévia de convite</p>
+              <h3>Arraiá no jardim</h3>
+              <p>
+                Coral, âmbar e porcelana em uma composição que parece convite — não painel
+                administrativo.
+              </p>
+            </div>
+          </div>
+
+          <div class="enr-ds-hero-card__meta">
+            <div class="enr-ds-hero-card__chips" aria-label="Etiquetas do evento">
+              <enr-chip label="Festa Junina" [gradient]="false" />
+              <enr-chip label="42 confirmados" [gradient]="false" />
+            </div>
+            <div class="enr-ds-hero-card__actions">
+              <enr-button label="Ver convidados" variant="secondary" [gradient]="false" />
+              <enr-button label="Compartilhar convite" icon="share" />
+            </div>
+          </div>
+        </div>
+      </enr-surface>
+      <app-design-system-code-example
+        label="Uso recomendado"
+        [code]="componentExamples.invitationPreview"
+      />
+    </section>
+
+    <app-design-system-foundations [examples]="componentExamples" />
+
+    <section id="foundations" class="enr-ds-section" aria-labelledby="foundations-title">
+      <div class="enr-ds-section__heading">
+        <p class="enr-ds-section__eyebrow">07 · fundamentos</p>
+        <h2 id="foundations-title">
+          Espaço, cantos, profundidade e movimento ajudam cada tela a respirar.
+        </h2>
+      </div>
+
+      <div class="enr-ds-foundation-grid">
+        <article>
+          <span>Espaço</span><strong>Ritmo em múltiplos de 8</strong><code>8 · 16 · 24 · 32px</code>
+        </article>
+        <article>
+          <span>Cantos</span><strong>Suave e reconhecível</strong><code>--enr-radius-md</code>
+        </article>
+        <article>
+          <span>Profundidade</span><strong>Glass e sombra</strong><code>--enr-glass-shadow</code>
+        </article>
+        <article>
+          <span>Movimento</span><strong>Transições curtas</strong><code>180ms ease</code>
+        </article>
+      </div>
+      <app-design-system-code-example
+        label="Uso recomendado"
+        [code]="componentExamples.foundations"
+      />
+    </section>
+
+    <section id="components" class="enr-ds-section" aria-labelledby="components-title">
+      <div class="enr-ds-section__heading">
+        <p class="enr-ds-section__eyebrow">05 · componentes</p>
+        <h2 id="components-title">APIs fechadas para construir telas sem reinventar o sistema.</h2>
+      </div>
+
+      <div class="enr-ds-documentation-grid">
+        <article class="enr-ds-documentation-card">
+          <span class="enr-ds-documentation-card__eyebrow">Layout</span>
+          <h3>Estrutura de página</h3>
+          <p>Delimita largura, título, ícone e ações sem repetir a composição em cada feature.</p>
+          <enr-page-header
+            title="Meus eventos"
+            subtitle="Uma composição com API previsível."
+            icon="event"
+            [gradient]="true"
+          />
+          <app-design-system-code-example
+            label="Uso recomendado"
+            [code]="componentExamples.pageLayout"
+          />
+        </article>
+
+        <article class="enr-ds-documentation-card">
+          <span class="enr-ds-documentation-card__eyebrow">Superfícies</span>
+          <h3>Card e painel</h3>
+          <p>Escolha uma variante sem criar fundos, sombras ou bordas ad hoc.</p>
+          <enr-surface variant="card">
+            <strong>Lista de convidados</strong>
+            <span>Uma superfície com contraste e profundidade compartilhados.</span>
+          </enr-surface>
+          <app-design-system-code-example
+            label="Uso recomendado"
+            [code]="componentExamples.surface"
+          />
+        </article>
+
+        <article class="enr-ds-documentation-card">
+          <span class="enr-ds-documentation-card__eyebrow">Feedback</span>
+          <h3>Mensagem contextual</h3>
+          <p>Feedback persistente no banner e feedback momentâneo pelo serviço.</p>
+          <enr-banner variant="info" message="Convites enviados para 42 convidados." />
+          <app-design-system-code-example
+            label="Uso recomendado"
+            [code]="componentExamples.feedback"
+          />
+        </article>
+
+        <article class="enr-ds-documentation-card">
+          <span class="enr-ds-documentation-card__eyebrow">Estado vazio</span>
+          <h3>Ausência com próxima ação</h3>
+          <p>O estado vazio mantém contexto, sem uma tela manual para cada domínio.</p>
+          <enr-empty-state
+            icon="event"
+            title="Nenhum evento por aqui"
+            description="Crie o primeiro evento para começar."
+          />
+          <app-design-system-code-example
+            label="Uso recomendado"
+            [code]="componentExamples.emptyState"
+          />
+        </article>
+      </div>
+    </section>
+
+    <section id="buttons" class="enr-ds-section" aria-labelledby="buttons-title">
+      <div class="enr-ds-section__heading">
+        <p class="enr-ds-section__eyebrow">04 · botões e ações</p>
+        <h2 id="buttons-title">Hierarquia nítida, com movimento e cor na medida.</h2>
+      </div>
+
+      <enr-surface variant="panel" class="enr-ds-panel-card">
+        <h3 class="enr-ds-subsection-title">Botões com texto</h3>
+        <div class="enr-ds-control-row" aria-label="Variações de botão">
+          <enr-button label="Ação principal" />
+          <enr-button label="Ação secundária" variant="secondary" />
+          <enr-button label="Ação discreta" variant="text" [gradient]="false" />
+          <enr-button label="Perigo" variant="danger" />
+        </div>
+
+        <h3 class="enr-ds-subsection-title">Botões de ícone (EnrIconButton)</h3>
+        <div class="enr-ds-control-row" aria-label="Variações de botão de ícone">
+          <enr-icon-button
+            ariaLabel="Adicionar evento"
+            icon="add"
+            variant="primary"
+            [gradient]="true"
+          />
+          <enr-icon-button
+            ariaLabel="Compartilhar"
+            icon="share"
+            variant="primary"
+            [gradient]="false"
+          />
+          <enr-icon-button
+            ariaLabel="Editar informações"
+            icon="edit"
+            variant="default"
+            [gradient]="false"
+          />
+          <enr-icon-button ariaLabel="Remover" icon="delete" variant="danger" [gradient]="false" />
+        </div>
+      </enr-surface>
+      <app-design-system-code-example label="Uso recomendado" [code]="componentExamples.actions" />
+    </section>
+
+    <section id="inputs" class="enr-ds-section" aria-labelledby="inputs-title">
+      <div class="enr-ds-section__heading">
+        <p class="enr-ds-section__eyebrow">05 · campos</p>
+        <h2 id="inputs-title">
+          Formulários com ritmo, rótulos claros e uma única linguagem visual.
+        </h2>
+      </div>
+
+      <enr-surface variant="panel" class="enr-ds-panel-card">
+        <div class="enr-ds-form-grid">
+          <enr-text-field label="Título do evento" [(value)]="eventTitle" />
+          <enr-select-field label="Formato" [options]="formatOptions" [(value)]="eventFormat" />
+          <enr-date-field label="Data da celebração" [(value)]="eventDate" />
+          <enr-time-field
+            label="Horário de início"
+            [(value)]="eventTime"
+            [minuteStep]="5"
+            [quickOptions]="timeOptions"
+            min="08:00"
+            max="22:00"
+          />
+          <enr-autocomplete-field
+            label="Categoria do evento"
+            [options]="eventCategoryOptions"
+            [(value)]="eventCategory"
+          />
+          <enr-textarea-field
+            class="enr-ds-form-grid__wide"
+            label="Mensagem de boas-vindas"
+            [rows]="1"
+            hint="Mostre a voz do tema sem perder legibilidade."
+            [maxLength]="160"
+            [(value)]="welcomeMessage"
+          />
+        </div>
+        <p class="enr-ds-form-guidance">
+          Até três opções, use Select. A partir de quatro, use Autocomplete.
+        </p>
+      </enr-surface>
+      <app-design-system-code-example label="Uso recomendado" [code]="componentExamples.fields" />
+    </section>
+
+    <section id="selection" class="enr-ds-section" aria-labelledby="selection-title">
+      <div class="enr-ds-section__heading">
+        <p class="enr-ds-section__eyebrow">06 · seleção</p>
+        <h2 id="selection-title">Escolhas fáceis de escanear em qualquer tema.</h2>
+      </div>
+
+      <enr-surface variant="panel" class="enr-ds-panel-card">
+        <div class="enr-ds-selection-layout">
+          <div>
+            <enr-radio-group
+              label="Canais de confirmação"
+              [options]="channelOptions"
+              [(value)]="attendanceChannel"
+            />
+          </div>
+          <div>
+            <div class="enr-ds-selection-layout__stack">
+              <enr-toggle label="Enviar lembrete na véspera" [(checked)]="reminderEnabled" />
+              <enr-toggle label="Notificações do evento" [(checked)]="notificationsEnabled" />
+            </div>
+          </div>
+          <div>
+            <p class="enr-ds-field-label">Categorias Temáticas de Eventos</p>
+            <div class="enr-ds-selection-layout__chips" aria-label="Categorias de evento">
+              <enr-chip
+                label="Aniversário"
+                class="cat-aniversario"
+                [selectable]="true"
+                [selected]="true"
+              />
+              <enr-chip
+                label="Casamento"
+                class="cat-casamento"
+                [selectable]="true"
+                [selected]="true"
+              />
+              <enr-chip label="Festa" class="cat-festa" [selectable]="true" [selected]="true" />
+              <enr-chip
+                label="Churrasco"
+                class="cat-churrasco"
+                [selectable]="true"
+                [selected]="true"
+              />
+              <enr-chip
+                label="Happy Hour"
+                class="cat-happy"
+                [selectable]="true"
+                [selected]="true"
+              />
+              <enr-chip
+                label="Formatura"
+                class="cat-formatura"
+                [selectable]="true"
+                [selected]="true"
+              />
+              <enr-chip label="Outros" class="cat-outros" [selectable]="true" [selected]="true" />
+            </div>
+          </div>
+          <div>
+            <p class="enr-ds-field-label">Múltiplas seleções</p>
+            <div class="enr-ds-selection-layout__stack">
+              <enr-checkbox
+                label="Receber respostas por e-mail"
+                [(checked)]="emailResponsesEnabled"
+              />
+              <enr-checkbox label="Permitir acompanhante" [(checked)]="companionAllowed" />
+            </div>
+          </div>
+        </div>
+      </enr-surface>
+      <app-design-system-code-example
+        label="Uso recomendado"
+        [code]="componentExamples.selection"
+      />
+    </section>
+
+    <section id="navigation" class="enr-ds-section" aria-labelledby="navigation-title">
+      <div class="enr-ds-section__heading">
+        <p class="enr-ds-section__eyebrow">07 · navegação</p>
+        <h2 id="navigation-title">Orientação compacta para fluxos densos e telas pequenas.</h2>
+      </div>
+
+      <enr-surface variant="panel" class="enr-ds-panel-card">
+        <div class="enr-ds-navigation-demo">
+          <enr-tabs [items]="tabItems" [(selectedId)]="selectedTab" />
+          <enr-navigation-list
+            [items]="navigationItems"
+            [activeId]="activeNavigationItem()"
+            (selected)="selectNavigationExample($event)"
+          />
+          <enr-menu triggerLabel="Mais ações" [actions]="menuActions" />
+          <enr-filter-bar
+            ariaLabel="Filtros de exemplo"
+            [options]="filterOptions"
+            [values]="selectedFilters()"
+            (valuesChange)="selectedFilters.set($event)"
+          />
+        </div>
+      </enr-surface>
+      <app-design-system-code-example
+        label="Uso recomendado"
+        [code]="componentExamples.navigation"
+      />
+    </section>
+
+    <section id="stepper" class="enr-ds-section" aria-labelledby="stepper-title">
+      <div class="enr-ds-section__heading">
+        <p class="enr-ds-section__eyebrow">08 · etapas</p>
+        <h2 id="stepper-title">Progresso guiado sem perder espaço no celular.</h2>
+      </div>
+
+      <enr-surface variant="panel" class="enr-ds-panel-card">
+        <enr-stepper [orientation]="stepperOrientation()">
+          <enr-step label="Informações"><p>Defina nome, data e formato.</p></enr-step>
+          <enr-step label="Convidados"><p>Escolha os canais e a lista.</p></enr-step>
+          <enr-step label="Revisão"><p>Confirme antes de publicar.</p></enr-step>
+        </enr-stepper>
+        <enr-stepper orientation="vertical" class="enr-ds-stepper-vertical">
+          <enr-step label="Informações"><p>Versão vertical para fluxos longos.</p></enr-step>
+          <enr-step label="Revisão"><p>Exemplo explícito para desktop e mobile.</p></enr-step>
+        </enr-stepper>
+      </enr-surface>
+      <app-design-system-code-example label="Uso recomendado" [code]="componentExamples.stepper" />
+    </section>
+
+    <section id="data-display" class="enr-ds-section" aria-labelledby="data-display-title">
+      <div class="enr-ds-section__heading">
+        <p class="enr-ds-section__eyebrow">09 · dados e cards</p>
+        <h2 id="data-display-title">Informação organizada sem sacrificar atmosfera.</h2>
+      </div>
+
+      <div class="enr-ds-data-grid">
+        <enr-metric-card
+          label="Confirmações"
+          value="42"
+          trend="18% nesta semana"
+          [atmosphere]="true"
+        />
+        <enr-surface variant="card" class="enr-ds-metric-card">
+          <div class="enr-ds-metric-card__header">
+            <span>Progresso da lista</span>
+            <enr-badge label="Em andamento" variant="primary" />
+          </div>
+          <strong>8 / 12</strong>
+          <enr-progress [value]="67" ariaLabel="67% dos itens concluídos" />
+        </enr-surface>
+        <enr-metric-card label="Convites" value="6" description="aguardando resposta" />
+      </div>
+
+      <h3 class="enr-ds-subsection-title">Card de evento e lista colaborativa</h3>
+      <enr-surface variant="card" class="enr-ds-panel-card">
+        <div class="enr-ds-control-row">
+          <enr-date-badge date="2026-08-23T20:00:00" />
+          <enr-avatar name="Jéssica" />
+          <enr-badge label="Faltam 6 un." variant="primary" [pill]="true" [gradient]="false" />
+          <enr-button label="Eu levo" variant="attention" [compact]="true" />
+          <enr-button label="Responder convite" variant="tonal" [compact]="true" />
+        </div>
+        <enr-split-progress
+          [total]="10"
+          [segments]="splitSegments"
+          ariaLabel="Bolo de milho: 6 de 10 garantidos"
+        />
+      </enr-surface>
+
+      <h3 class="enr-ds-subsection-title">Badges de Status & Categorias (&lt;enr-badge&gt;)</h3>
+      <div class="enr-ds-badge-showcase-grid" aria-label="Variantes de EnrBadge">
+        <enr-badge label="Default" variant="default" [gradient]="false" />
+        <enr-badge label="Primary" variant="primary" />
+        <enr-badge label="Secondary" variant="secondary" [gradient]="false" />
+        <enr-badge label="Success" variant="success" [gradient]="false" />
+        <enr-badge label="Warning" variant="warning" [gradient]="false" />
+        <enr-badge label="Danger" variant="danger" [gradient]="false" />
+        <enr-badge label="Aniversário" variant="aniversario" [gradient]="false" />
+        <enr-badge label="Casamento" variant="casamento" [gradient]="false" />
+        <enr-badge label="Festa Junina" variant="festa" [gradient]="false" />
+        <enr-badge label="Churrasco" variant="churrasco" [gradient]="false" />
+        <enr-badge label="Happy Hour" variant="happy" [gradient]="false" />
+        <enr-badge label="Formatura" variant="formatura" [gradient]="false" />
+        <enr-badge label="Outros" variant="outros" [gradient]="false" />
+      </div>
+
+      <enr-surface variant="card" class="enr-ds-table-card">
+        <enr-data-table [rows]="eventRows" [columns]="eventColumns" ariaLabel="Eventos recentes" />
+      </enr-surface>
+      <app-design-system-code-example label="Uso recomendado" [code]="componentExamples.metrics" />
+    </section>
+
+    <section id="feedback" class="enr-ds-section" aria-labelledby="feedback-title">
+      <div class="enr-ds-section__heading">
+        <p class="enr-ds-section__eyebrow">10 · feedback</p>
+        <h2 id="feedback-title">Respostas calmas e reconhecíveis, sem interromper o fluxo.</h2>
+      </div>
+
+      <enr-surface variant="panel" class="enr-ds-panel-card">
+        <div class="enr-ds-feedback-layout">
+          <div class="enr-ds-feedback-layout__progress">
+            <enr-progress [value]="72" ariaLabel="72% concluído" />
+            <div><strong>72% pronto</strong><span>Checklist do evento</span></div>
+          </div>
+          <div class="enr-ds-control-row">
+            <enr-button label="Mostrar snackbar" (pressed)="showSuccessExample()" />
+            <enr-button
+              label="Mostrar informação"
+              variant="secondary"
+              (pressed)="showInfoExample()"
+            />
+            <enr-button label="Abrir diálogo" variant="text" (pressed)="openDialogExample()" />
+            <enr-button
+              label="Abrir folha inferior"
+              variant="secondary"
+              (pressed)="sheetOpen.set(true)"
+            />
+          </div>
+          <enr-insight-card tone="warning">
+            Faltam 3 dias! <strong>2 itens</strong> ainda estão sem responsável.
+            <enr-button enrInsightAction label="Ver itens" variant="secondary" [compact]="true" />
+          </enr-insight-card>
+        </div>
+      </enr-surface>
+      <enr-bottom-sheet
+        ariaLabel="Exemplo de folha inferior"
+        [open]="sheetOpen()"
+        (closed)="sheetOpen.set(false)"
+      >
+        <p>Quantos vocês vão levar?</p>
+        <enr-quantity-stepper [(value)]="sheetQuantity" [max]="6" unit="un." />
+        <enr-button label="Fechar" [gradient]="false" (pressed)="sheetOpen.set(false)" />
+      </enr-bottom-sheet>
+      <app-design-system-code-example label="Uso recomendado" [code]="componentExamples.overlays" />
+    </section>
+  </main>
+</div>

@@ -1,0 +1,242 @@
+<enr-page-layout maxWidth="wide">
+  <div class="dashboard" data-testid="dashboard-page">
+    <header class="dashboard__header">
+      <div>
+        <p class="dashboard__greeting">
+          {{ firstName() ? 'Olá, ' + firstName() : 'Olá' }}
+        </p>
+        <h1 class="dashboard__title">Painel</h1>
+      </div>
+      <div class="dashboard__header-actions">
+        <enr-button
+          label="Receita"
+          icon="add"
+          variant="secondary"
+          testId="new-income-btn"
+          [compact]="true"
+          (pressed)="newTransaction('receita')"
+        />
+        <enr-button
+          label="Despesa"
+          icon="add"
+          testId="new-expense-btn"
+          [compact]="true"
+          (pressed)="newTransaction('despesa')"
+        />
+      </div>
+    </header>
+
+    <enr-period-switcher
+      [kinds]="periodOptions"
+      [kind]="periods.period().kind"
+      [label]="periods.label()"
+      [caption]="periods.isCurrent() ? 'Período atual' : ''"
+      (kindChange)="changeKind($event)"
+      (step)="periods.step($event)"
+    />
+
+    @if (!ready()) {
+      <div class="dashboard__loading" aria-busy="true" aria-label="Carregando o painel">
+        <enr-skeleton shape="rect" class="dashboard__skeleton" />
+        <enr-skeleton shape="rect" class="dashboard__skeleton" />
+      </div>
+    } @else if (isEmpty()) {
+      <enr-surface>
+        <enr-empty-state
+          icon="account_balance_wallet"
+          title="Comece pelo que entra e sai todo mês"
+          description="Cadastre o salário e as despesas fixas (aluguel, água, assinaturas): o app lança tudo sozinho nos próximos meses."
+        >
+          <div class="dashboard__empty-actions" enrEmptyStateAction>
+            <enr-button label="Nova despesa" icon="add" (pressed)="newTransaction('despesa')" />
+            <enr-button
+              label="Nova receita"
+              icon="add"
+              variant="secondary"
+              (pressed)="newTransaction('receita')"
+            />
+          </div>
+        </enr-empty-state>
+      </enr-surface>
+    } @else {
+      <!-- The balance first: what is left once everything of the period is paid. -->
+      <section class="dashboard__hero" data-testid="balance-hero" aria-labelledby="balance-label">
+        <p id="balance-label" class="dashboard__hero-label">Saldo previsto do período</p>
+        <p class="dashboard__hero-value" data-testid="balance-value">
+          {{ balanceText() }}
+        </p>
+        <p class="dashboard__hero-caption">
+          Receitas menos despesas, pagas ou não. Na conta hoje:
+          <strong>{{ realizedText() }}</strong>
+        </p>
+        <div class="dashboard__hero-progress">
+          <span>{{ paidShare() }}% das despesas pagas</span>
+          <enr-progress
+            [value]="paidShare()"
+            variant="success"
+            ariaLabel="Despesas pagas no período"
+          />
+        </div>
+      </section>
+
+      <div class="dashboard__metrics">
+        <enr-surface class="dashboard__metric" testId="metric-income">
+          <div class="dashboard__metric-body">
+            <span class="dashboard__metric-label">
+              <enr-icon name="north_east" size="sm" color="var(--enr-income)" />
+              Receitas
+            </span>
+            <enr-amount [cents]="summary().income" tone="income" />
+            <span class="dashboard__metric-caption">
+              @if (summary().incomePending > 0) {
+                Falta receber <enr-amount [cents]="summary().incomePending" size="sm" />
+              } @else {
+                Tudo recebido
+              }
+            </span>
+          </div>
+        </enr-surface>
+        <enr-surface class="dashboard__metric" testId="metric-expense">
+          <div class="dashboard__metric-body">
+            <span class="dashboard__metric-label">
+              <enr-icon name="south_west" size="sm" color="var(--enr-expense)" />
+              Despesas
+            </span>
+            <enr-amount [cents]="summary().expense" tone="expense" />
+            <span class="dashboard__metric-caption">
+              Fixas <enr-amount [cents]="summary().fixedExpense" size="sm" />
+            </span>
+          </div>
+        </enr-surface>
+        <enr-surface class="dashboard__metric" testId="metric-pending">
+          <div class="dashboard__metric-body">
+            <span class="dashboard__metric-label">
+              <enr-icon name="pending" size="sm" color="var(--enr-pending)" />
+              Falta pagar
+            </span>
+            <enr-amount [cents]="summary().expensePending" />
+            <span class="dashboard__metric-caption">
+              {{ upcomingCount() }} {{ upcomingCount() === 1 ? 'conta' : 'contas' }}
+            </span>
+          </div>
+        </enr-surface>
+        <enr-surface
+          class="dashboard__metric"
+          [class.dashboard__metric--alert]="summary().overdueCount > 0"
+          testId="metric-overdue"
+        >
+          <div class="dashboard__metric-body">
+            <span class="dashboard__metric-label">
+              <enr-icon name="warning" size="sm" color="currentColor" />
+              Vencidas
+            </span>
+            <enr-amount [cents]="summary().overdueAmount" />
+            <span class="dashboard__metric-caption">
+              {{
+                summary().overdueCount === 0
+                  ? 'Nada vencido'
+                  : summary().overdueCount + ' em atraso'
+              }}
+            </span>
+          </div>
+        </enr-surface>
+      </div>
+
+      <div class="dashboard__columns">
+        <div class="dashboard__column">
+          @if (insights().length > 0) {
+            <enr-section title="Dicas para você" icon="lightbulb" [count]="insights().length">
+              <div class="dashboard__insights" data-testid="insights">
+                @for (insight of visibleInsights(); track insight.id) {
+                  <enr-insight-card
+                    [tone]="insight.tone"
+                    [heading]="insight.title"
+                    [label]="
+                      insight.tone === 'warning'
+                        ? 'Atenção'
+                        : insight.tone === 'success'
+                          ? 'Boa notícia'
+                          : 'Dica'
+                    "
+                  >
+                    {{ insight.message }}
+                  </enr-insight-card>
+                }
+                @if (hiddenInsights() > 0) {
+                  <enr-button
+                    [label]="
+                      insightsExpanded()
+                        ? 'Mostrar menos'
+                        : 'Ver mais ' + hiddenInsights() + ' dicas'
+                    "
+                    variant="text"
+                    [icon]="insightsExpanded() ? 'unfold_less' : 'unfold_more'"
+                    (pressed)="insightsExpanded.set(!insightsExpanded())"
+                  />
+                }
+              </div>
+            </enr-section>
+          }
+
+          <enr-section title="Falta pagar" icon="schedule" [count]="upcomingCount()">
+            <enr-button
+              enrSectionActions
+              label="Ver todas"
+              variant="text"
+              [compact]="true"
+              (pressed)="seeAllPending()"
+            />
+            <enr-surface [flush]="true">
+              @if (upcoming().length === 0) {
+                <enr-empty-state
+                  icon="done_all"
+                  title="Tudo pago"
+                  description="Nenhuma despesa pendente neste período."
+                />
+              } @else {
+                <ul class="dashboard__list" data-testid="upcoming-list">
+                  @for (t of upcoming(); track t.id) {
+                    <li>
+                      <app-transaction-item
+                        [transaction]="t"
+                        [categoryName]="categoryName(t.categoryId)"
+                        [categoryHue]="categoryHue(t.categoryId)"
+                        [paymentLabel]="finance.paymentMethodLabel(t.paymentMethodId)"
+                        [columns]="['dueDate', 'paymentMethod', 'installment']"
+                        (statusChange)="setStatus(t, $event)"
+                        (opened)="open(t)"
+                      />
+                    </li>
+                  }
+                </ul>
+              }
+            </enr-surface>
+          </enr-section>
+        </div>
+
+        <div class="dashboard__column">
+          <enr-section title="Para onde foi o dinheiro" icon="pie_chart">
+            <enr-surface>
+              @if (categoryBars().length === 0) {
+                <enr-empty-state icon="pie_chart" title="Nenhuma despesa no período" />
+              } @else {
+                <enr-bar-list
+                  ariaLabel="Despesas por categoria"
+                  [items]="categoryBars()"
+                  [interactive]="true"
+                  (itemActivated)="openCategory($event)"
+                />
+              }
+            </enr-surface>
+          </enr-section>
+
+          <enr-section [title]="chartTitle()" icon="bar_chart">
+            <enr-surface>
+              <enr-month-chart [points]="chartPoints()" />
+            </enr-surface>
+          </enr-section>
+        </div>
+      </div>
+    }
+  </div>
+</enr-page-layout>

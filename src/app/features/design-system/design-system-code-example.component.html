@@ -1,0 +1,19 @@
+<details class="enr-ds-code-example" [attr.aria-label]="label()">
+  <summary class="enr-ds-code-example__summary">
+    <span>{{ label() }}</span>
+    <enr-icon name="expand_more" aria-hidden="true" />
+  </summary>
+  <div class="enr-ds-code-example__content">
+    <header class="enr-ds-code-example__header">
+      <enr-button
+        type="button"
+        variant="text"
+        [label]="copied() ? 'Copiado' : 'Copiar'"
+        [icon]="copied() ? 'check_circle' : 'content_copy'"
+        (pressed)="copy()"
+        [attr.aria-label]="copied() ? 'Código copiado' : 'Copiar código'"
+      />
+    </header>
+    <pre><code>{{ code() }}</code></pre>
+  </div>
+</details>

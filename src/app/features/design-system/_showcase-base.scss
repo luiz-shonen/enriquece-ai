@@ -1,0 +1,133 @@
+@use '../../shared/ui/tokens/semantic' as semantic;
+
+// Shared by the showcase page and its section components: emulated encapsulation
+// keeps each component's copy scoped, so both include these mixins.
+@mixin typography() {
+  :is(h1, h2, h3, h4) {
+    font-family: var(--enr-font-display);
+    font-weight: var(--enr-font-weight-semibold);
+  }
+
+  :not(mat-icon, .material-icons, .material-symbols-outlined) {
+    font-family: var(--enr-font-body);
+  }
+
+  :is(h1, h2, h3, h4, .enr-ds-topbar__title) {
+    font-family: var(--enr-font-display);
+  }
+
+  :is(code, .enr-ds-topbar__eyebrow, .enr-ds-section__eyebrow, .enr-ds-hero-card__eyebrow) {
+    font-family: var(--enr-font-mono);
+  }
+}
+
+@mixin sections() {
+  .enr-ds-section {
+    margin-bottom: 72px;
+    scroll-margin-top: 24px;
+
+    @include semantic.desktop {
+      scroll-margin-top: 40px;
+    }
+
+    &__heading {
+      margin-bottom: 24px;
+    }
+
+    &__eyebrow {
+      color: var(--enr-primary);
+      font-family: var(--enr-font-mono);
+      font-size: var(--enr-font-size-xs);
+      font-weight: var(--enr-font-weight-extrabold);
+      letter-spacing: var(--enr-letter-spacing-label);
+      margin: 0 0 6px;
+      text-transform: uppercase;
+    }
+  }
+
+  .enr-ds-section > app-design-system-code-example {
+    display: block;
+    margin-top: 20px;
+  }
+
+  .enr-ds-token-grid,
+  .enr-ds-data-grid,
+  .enr-ds-season-grid {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: 1fr;
+
+    @include semantic.tablet {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include semantic.wide {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .enr-ds-icon-grid,
+  .enr-ds-foundation-grid {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: 1fr;
+
+    @include semantic.tablet {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include semantic.wide {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    article {
+      background:
+        linear-gradient(var(--enr-glass-bg), var(--enr-glass-bg)) padding-box,
+        var(--enr-gradient-border) border-box;
+      border: 1px solid transparent;
+      border-radius: var(--enr-radius-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 156px;
+      padding: 20px;
+    }
+
+    span,
+    code {
+      color: var(--enr-primary);
+      font-family: var(--enr-font-mono);
+      font-size: var(--enr-font-size-xs);
+      font-weight: var(--enr-font-weight-extrabold);
+      letter-spacing: var(--enr-letter-spacing-label);
+      text-transform: uppercase;
+    }
+
+    strong {
+      font-size: var(--enr-font-size-md);
+      margin-top: auto;
+    }
+
+    code {
+      color: var(--enr-on-surface-muted);
+      font-size: var(--enr-font-size-xs);
+      letter-spacing: normal;
+      text-transform: none;
+    }
+  }
+
+  .enr-ds-panel-card {
+    border-radius: var(--enr-radius-xl);
+    box-shadow: var(--enr-shadow-md);
+  }
+
+  .enr-ds-subsection-title {
+    font-size: var(--enr-font-size-lg);
+    margin: 0 0 16px;
+    font-family: var(--enr-font-display);
+
+    &:not(:first-child) {
+      margin-top: 32px;
+    }
+  }
+}

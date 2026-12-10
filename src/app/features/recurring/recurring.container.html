@@ -1,0 +1,153 @@
+<enr-page-layout>
+  <div class="recurring" data-testid="recurring-page">
+    <header class="recurring__header">
+      <div>
+        <p class="recurring__eyebrow">Lançadas sozinhas todo mês</p>
+        <h1 class="recurring__title">Fixas</h1>
+      </div>
+      <div class="recurring__header-actions">
+        <enr-button
+          label="Receita fixa"
+          icon="add"
+          variant="secondary"
+          testId="new-fixed-income"
+          [compact]="true"
+          (pressed)="create('receita')"
+        />
+        <enr-button
+          label="Despesa fixa"
+          icon="add"
+          testId="new-fixed-expense"
+          [compact]="true"
+          (pressed)="create('despesa')"
+        />
+      </div>
+    </header>
+
+    @if (!ready()) {
+      <enr-skeleton shape="rect" class="recurring__skeleton" />
+    } @else {
+      <enr-surface testId="recurring-summary">
+        <div class="recurring__summary">
+          <div class="recurring__summary-values">
+            <div>
+              <span>Despesas fixas por mês</span>
+              <enr-amount [cents]="monthlyExpense()" tone="expense" />
+            </div>
+            <div>
+              <span>Receitas fixas por mês</span>
+              <enr-amount [cents]="monthlyIncome()" tone="income" />
+            </div>
+          </div>
+          @if (share() !== null) {
+            <div class="recurring__share">
+              <span>
+                As fixas levam <strong>{{ shareLabel() }}</strong> das receitas fixas
+                {{ (share() ?? 0) > 0.6 ? '· o ideal é até 50% a 60%' : '' }}
+              </span>
+              <enr-progress
+                [value]="shareValue()"
+                [variant]="(share() ?? 0) > 0.6 ? 'warning' : 'success'"
+                ariaLabel="Parte das receitas que vai para as fixas"
+              />
+            </div>
+          }
+          @if (!autoLaunch()) {
+            <enr-button
+              [label]="'Lançar fixas de ' + currentMonthLabel"
+              icon="event_repeat"
+              variant="secondary"
+              testId="launch-now"
+              (pressed)="launchNow()"
+            />
+          }
+        </div>
+      </enr-surface>
+
+      @for (
+        block of [
+          { title: 'Despesas fixas', icon: 'south_west', items: expenses(), kind: 'despesa' },
+          { title: 'Receitas fixas', icon: 'north_east', items: incomes(), kind: 'receita' },
+        ];
+        track block.title
+      ) {
+        <enr-section
+          [title]="block.title"
+          [icon]="block.icon === 'south_west' ? 'south_west' : 'north_east'"
+          [count]="block.items.length"
+        >
+          @if (block.items.length === 0) {
+            <enr-empty-state
+              icon="event_repeat"
+              [title]="block.kind === 'despesa' ? 'Nenhuma despesa fixa' : 'Nenhuma receita fixa'"
+              [description]="
+                block.kind === 'despesa'
+                  ? 'Aluguel, água, luz, internet, assinaturas, parcelas: cadastre uma vez e elas aparecem todo mês.'
+                  : 'Salário, aluguel recebido, pensão: cadastre uma vez e elas aparecem todo mês.'
+              "
+            />
+          } @else {
+            <enr-surface [flush]="true">
+              <ul class="recurring__list">
+                @for (view of block.items; track view.rule.id) {
+                  <li>
+                    <enr-list-row
+                      testId="recurring-item"
+                      [muted]="!view.rule.active || !view.thisMonth"
+                      (pressed)="edit(view.rule)"
+                    >
+                      <span class="recurring__day" aria-hidden="true">
+                        <small>dia</small>
+                        {{ view.rule.dueDay }}
+                      </span>
+                      <span class="recurring__main">
+                        <span class="recurring__description">{{ view.rule.description }}</span>
+                        <span class="recurring__meta">
+                          @if (view.categoryName) {
+                            <enr-badge
+                              [label]="view.categoryName"
+                              [hue]="view.categoryColor"
+                              [gradient]="false"
+                              [pill]="true"
+                            />
+                          }
+                          @if (!view.rule.active) {
+                            <enr-badge label="Pausada" [gradient]="false" [pill]="true" />
+                          } @else if (!view.thisMonth) {
+                            <enr-badge label="Fora deste mês" [gradient]="false" [pill]="true" />
+                          }
+                          @if (view.schedule) {
+                            <span>{{ view.schedule }}</span>
+                          }
+                          @if (view.paymentLabel) {
+                            <span>{{ view.paymentLabel }}</span>
+                          }
+                        </span>
+                        @if (view.progress !== null) {
+                          <enr-progress
+                            class="recurring__progress"
+                            [value]="view.progress"
+                            variant="success"
+                            [ariaLabel]="view.schedule || view.rule.description"
+                          />
+                        }
+                      </span>
+                      <span class="recurring__amount" enrRowTrailing>
+                        <enr-amount [cents]="view.rule.amount" [kind]="view.rule.kind" />
+                        <enr-icon
+                          name="chevron_right"
+                          size="sm"
+                          color="var(--enr-on-surface-variant)"
+                        />
+                      </span>
+                    </enr-list-row>
+                  </li>
+                }
+              </ul>
+            </enr-surface>
+          }
+        </enr-section>
+      }
+    }
+  </div>
+</enr-page-layout>

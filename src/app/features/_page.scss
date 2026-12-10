@@ -1,0 +1,54 @@
+// The top of every main page: a small greeting or caption, the title and the actions.
+// Shared by Painel, Lançamentos, Fixas and Ajustes so they read as one app.
+@use '../shared/ui/tokens/semantic' as semantic;
+
+@mixin page() {
+  display: flex;
+  flex-direction: column;
+  gap: var(--enr-space-md);
+  padding-block: var(--enr-space-md) var(--enr-space-xl);
+
+  @include semantic.tablet {
+    gap: var(--enr-space-lg);
+  }
+}
+
+@mixin header() {
+  align-items: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--enr-space-sm) var(--enr-space-md);
+  justify-content: space-between;
+}
+
+@mixin eyebrow() {
+  color: var(--enr-on-surface-variant);
+  font: var(--enr-text-body-sm);
+  margin: 0;
+}
+
+@mixin title() {
+  color: var(--enr-on-surface);
+  font: var(--enr-text-heading);
+  letter-spacing: var(--enr-letter-spacing-tight);
+  margin: 0;
+}
+
+@mixin actions() {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--enr-space-sm);
+}
+
+// A list of entries inside a flush card: hairlines between rows.
+@mixin row-list() {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin: 0;
+  padding: var(--enr-space-xs);
+
+  > li + li {
+    border-block-start: 1px solid var(--enr-outline-variant);
+  }
+}
