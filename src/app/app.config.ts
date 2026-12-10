@@ -1,4 +1,13 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners, isDevMode } from '@angular/core';
+import {
+  ApplicationConfig,
+  inject,
+  isDevMode,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
+import { FinanceBackend } from './core/data/finance-backend';
+import { SupabaseBackend } from './core/data/supabase-backend';
+import { DemoBackend } from './core/demo/demo-backend';
+import { isDemoMode } from './core/demo/demo-mode';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 
@@ -24,5 +33,10 @@ export const appConfig: ApplicationConfig = {
     }),
     { provide: LOCALE_ID, useValue: 'pt-BR' },
     { provide: MAT_DATE_LOCALE, useValue: 'pt-BR' },
+    // The demo keeps its household in the browser; an account, in Supabase.
+    {
+      provide: FinanceBackend,
+      useFactory: () => (isDemoMode() ? inject(DemoBackend) : inject(SupabaseBackend)),
+    },
   ],
 };

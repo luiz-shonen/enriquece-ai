@@ -237,6 +237,7 @@ export class TransactionDrawerComponent implements OnInit {
       categoryId: value.categoryId || null,
       paymentMethodId: value.paymentMethodId || null,
       recurringId: this.data().transaction?.recurringId ?? null,
+      debtId: this.data().transaction?.debtId ?? null,
       installment,
       notes: normalizePlainText(value.notes, true),
     };
@@ -257,6 +258,7 @@ export class TransactionDrawerComponent implements OnInit {
           installments: installment?.total ?? null,
           categoryId: input.categoryId,
           paymentMethodId: input.paymentMethodId,
+          debtId: null,
           active: true,
           notes: '',
         });

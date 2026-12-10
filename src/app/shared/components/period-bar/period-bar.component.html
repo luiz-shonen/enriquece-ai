@@ -1,0 +1,22 @@
+<div class="period-bar">
+  <div class="period-bar__presets" role="group" aria-label="Atalhos de período">
+    @for (preset of presets; track preset.id) {
+      <enr-chip
+        [label]="preset.label"
+        [selectable]="true"
+        [selected]="activePreset() === preset.id"
+        [gradient]="false"
+        [testId]="'preset-' + preset.id"
+        (selectionChange)="pick(preset)"
+      />
+    }
+  </div>
+  <enr-period-switcher
+    [kinds]="kinds"
+    [kind]="periods.period().kind"
+    [label]="periods.label()"
+    [caption]="periods.isCurrent() ? 'Período atual' : ''"
+    (kindChange)="changeKind($event)"
+    (step)="periods.step($event)"
+  />
+</div>

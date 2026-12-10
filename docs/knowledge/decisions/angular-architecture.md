@@ -13,7 +13,7 @@ related: [design-system.md, styling-rules.md, money-and-wallets.md]
 
 - Standalone components only; `ChangeDetectionStrategy.OnPush` on every component.
 - Control flow `@if` / `@for` / `@switch` / `@let`; never structural directives.
-- Local state with `signal()`, `computed()`, `input()`, `output()`, `model()`. RxJS only for Firestore streams.
+- Local state with `signal()`, `computed()`, `input()`, `output()`, `model()`. RxJS only for the backend's live streams.
 - Always `templateUrl` + `styleUrl`.
 - Strict TypeScript, no `any`. Interfaces and form types live in `src/app/core/models/`.
 - The header has a light / dark switch (`enr-theme-toggle`) next to the avatar; "Sistema" is in Ajustes.
@@ -29,7 +29,7 @@ related: [design-system.md, styling-rules.md, money-and-wallets.md]
   - Signal forms show their errors after the first submit.
 - Free text refuses `< > { }` and control characters.
 - `enr-text-field` takes `[mask]` (for example `maskMoneyInput`) and `[maxLength]`.
-- `firestore.rules` checks the same fields on the server, with looser limits (see [firebase-and-auth.md](firebase-and-auth.md)).
+- The database checks the same fields with `check` constraints (see [supabase-and-auth.md](supabase-and-auth.md)).
 
 ## Four component roles
 

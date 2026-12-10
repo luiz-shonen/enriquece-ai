@@ -19,7 +19,7 @@ All component authoring must adhere to:
 
 ## 1. Principles of Dumb / Presentational Components
 
-- **Zero Business Logic**: Presentational components never fetch data, never inject Firestore/backend services, and never perform navigation.
+- **Zero Business Logic**: Presentational components never fetch data, never inject backend services, and never perform navigation.
 - **Signal-Driven API**: State flows in through `input()` or `input.required()`, and events flow out through `output()`.
 - **Mandatory OnPush**: Every component must declare `changeDetection: ChangeDetectionStrategy.OnPush`.
 - **Template Separation**: Always use `templateUrl` and `styleUrl`. Never inline templates or styles.

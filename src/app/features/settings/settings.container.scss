@@ -46,6 +46,79 @@
     gap: var(--enr-space-md);
   }
 
+  &__file {
+    display: none;
+  }
+
+  &__import {
+    background: var(--enr-surface-container-low);
+    border-radius: var(--enr-radius-sm);
+    display: flex;
+    flex-direction: column;
+    gap: var(--enr-space-sm);
+    padding: var(--enr-space-md);
+
+    p {
+      font: var(--enr-text-body-sm);
+      margin: 0;
+    }
+  }
+
+  &__problems {
+    color: var(--enr-on-error-container);
+    font: var(--enr-text-body-sm);
+    margin: 0;
+    padding-inline-start: var(--enr-space-md);
+  }
+
+  &__lead {
+    color: var(--enr-on-surface-variant);
+    font: var(--enr-text-body-sm);
+    margin: 0;
+  }
+
+  &__people {
+    display: flex;
+    flex-direction: column;
+    gap: var(--enr-space-sm);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  &__person {
+    align-items: center;
+    display: flex;
+    gap: var(--enr-space-sm);
+    min-block-size: var(--enr-touch);
+  }
+
+  &__invite {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--enr-space-sm);
+
+    p {
+      flex: 1;
+      font: var(--enr-text-body-sm);
+      margin: 0;
+      min-inline-size: 12rem;
+    }
+  }
+
+  &__invite-form {
+    align-items: flex-start;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--enr-space-sm);
+
+    enr-text-field {
+      flex: 1;
+      min-inline-size: 14rem;
+    }
+  }
+
   &__fieldset {
     border: 0;
     margin: 0;

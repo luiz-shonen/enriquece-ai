@@ -1,4 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { firstValueFrom } from 'rxjs';
+import { Email } from '../../core/value-objects';
 import { Router } from '@angular/router';
 import type {
   Category,
@@ -7,11 +10,13 @@ import type {
   TransactionColumn,
   TransactionGrouping,
   TransactionKind,
+  WalletInvite,
 } from '../../core/models';
 import { PAYMENT_METHOD_TYPE_LABELS, TRANSACTION_COLUMNS, hueColor } from '../../core/models';
 import { AuthService, DrawerService, FinanceService, ThemeService } from '../../core/services';
-import { formatMoney } from '../../core/utils';
+import { formatMoney, formatMonthKey, parseNotionCsv, type ImportResult } from '../../core/utils';
 import {
+  EnrAmountComponent,
   EnrAvatarComponent,
   EnrButtonComponent,
   EnrCheckboxComponent,
@@ -23,6 +28,9 @@ import {
   EnrSelectFieldComponent,
   EnrSurfaceComponent,
   EnrToggleComponent,
+  EnrIconButtonComponent,
+  EnrTextFieldComponent,
+  EnrDialogService,
   FeedbackService,
   type EnrSelectOption,
 } from '../../shared/ui';
@@ -46,6 +54,10 @@ const GROUPING_OPTIONS: readonly EnrSelectOption[] = [
   selector: 'app-settings',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ReactiveFormsModule,
+    EnrIconButtonComponent,
+    EnrTextFieldComponent,
+    EnrAmountComponent,
     EnrAvatarComponent,
     EnrButtonComponent,
     EnrCheckboxComponent,
@@ -80,6 +92,121 @@ export class SettingsContainer {
   protected readonly isDemo = this.auth.isDemo;
   protected readonly isSuperAdmin = this.auth.isSuperAdmin;
   protected readonly settings = this.finance.settings;
+  private readonly dialog = inject(EnrDialogService);
+  protected readonly members = this.finance.members;
+  protected readonly invites = this.finance.invites;
+  protected readonly myInvites = this.finance.myInvites;
+  protected readonly isOwner = this.finance.isOwner;
+  protected readonly inviteEmail = new FormControl('', { nonNullable: true });
+  protected readonly inviteError = signal('');
+  protected readonly inviting = signal(false);
+
+  private readonly importResult = signal<ImportResult | null>(null);
+  protected readonly importing = signal(false);
+  protected readonly importPreview = computed(() => {
+    const result = this.importResult();
+    if (!result) return null;
+    const months = result.rows.map((r) => r.entry.month).sort();
+    const sum = (kind: 'despesa' | 'receita') =>
+      result.rows.filter((r) => r.entry.kind === kind).reduce((t, r) => t + r.entry.amount, 0);
+    return {
+      rows: result.rows,
+      problems: result.problems,
+      range: months.length
+        ? `${formatMonthKey(months[0], true)} a ${formatMonthKey(months[months.length - 1], true)}`
+        : '',
+      expense: sum('despesa'),
+      income: sum('receita'),
+    };
+  });
+
+  protected async readCsv(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    try {
+      this.importResult.set(parseNotionCsv(await file.text()));
+    } catch {
+      this.feedback.error('Não deu para ler o arquivo. É um .csv do Notion?');
+    }
+  }
+
+  protected async confirmImport(): Promise<void> {
+    const result = this.importResult();
+    if (!result || result.rows.length === 0) return;
+    this.importing.set(true);
+    try {
+      const count = await this.finance.importEntries(result.rows);
+      this.importResult.set(null);
+      this.feedback.success(`${count} lançamentos importados`);
+    } catch (error: unknown) {
+      console.error(error);
+      this.feedback.error('A importação parou no meio. Confira os lançamentos e tente de novo.');
+    } finally {
+      this.importing.set(false);
+    }
+  }
+
+  protected async sendInvite(): Promise<void> {
+    const email = this.inviteEmail.value.trim().toLowerCase();
+    const problem = email ? Email.validate(email) : 'Digite o e-mail da pessoa';
+    this.inviteError.set(problem ?? '');
+    if (problem) return;
+    if ((this.members() ?? []).some((m) => m.email === email)) {
+      this.inviteError.set('Esta pessoa já está na carteira');
+      return;
+    }
+    this.inviting.set(true);
+    try {
+      await this.finance.invite(email);
+      this.inviteEmail.setValue('');
+      this.feedback.success(`Convite enviado. ${email} entra ao fazer login com este e-mail.`);
+    } catch (error: unknown) {
+      this.feedback.error(
+        error instanceof Error && error.message.includes('duplicate')
+          ? 'Este e-mail já foi convidado.'
+          : 'Não deu para convidar. Tente de novo.',
+      );
+    } finally {
+      this.inviting.set(false);
+    }
+  }
+
+  protected async cancelInvite(email: string): Promise<void> {
+    try {
+      await this.finance.cancelInvite(email);
+    } catch {
+      this.feedback.error('Não deu para cancelar. Tente de novo.');
+    }
+  }
+
+  protected async removeMember(userId: string, name: string): Promise<void> {
+    const ok = await firstValueFrom(
+      this.dialog.confirm({
+        title: `Tirar ${name} da carteira?`,
+        message: 'A pessoa deixa de ver e editar o dinheiro da casa. Os lançamentos ficam.',
+        confirmLabel: 'Tirar',
+        cancelLabel: 'Manter',
+        tone: 'danger',
+      }),
+    );
+    if (!ok) return;
+    try {
+      await this.finance.removeMember(userId);
+    } catch {
+      this.feedback.error('Não deu para tirar. Tente de novo.');
+    }
+  }
+
+  protected async acceptInvite(invite: WalletInvite): Promise<void> {
+    try {
+      await this.finance.acceptInvite(invite);
+      this.feedback.success('Pronto! Agora você vê a carteira da casa.');
+    } catch {
+      this.feedback.error('Não deu para entrar na carteira. Tente de novo.');
+    }
+  }
 
   protected readonly expenseCategories = computed(() =>
     (this.finance.categories() ?? []).filter((c) => c.kind === 'despesa'),

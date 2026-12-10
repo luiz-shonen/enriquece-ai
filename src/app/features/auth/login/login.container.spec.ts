@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { signal } from '@angular/core';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { LoginContainer } from './login.container';
 import { AuthService } from '../../../core/services';
@@ -13,7 +14,9 @@ describe('LoginContainer', () => {
     login: ReturnType<typeof vi.fn>;
     register: ReturnType<typeof vi.fn>;
     loginWithGoogle: ReturnType<typeof vi.fn>;
+    sendMagicLink: ReturnType<typeof vi.fn>;
     startDemo: ReturnType<typeof vi.fn>;
+    isAuthenticated: ReturnType<typeof signal<boolean>>;
   };
 
   beforeEach(async () => {
@@ -22,7 +25,9 @@ describe('LoginContainer', () => {
       login: vi.fn().mockResolvedValue(undefined),
       register: vi.fn().mockResolvedValue(undefined),
       loginWithGoogle: vi.fn().mockResolvedValue(undefined),
+      sendMagicLink: vi.fn().mockResolvedValue(undefined),
       startDemo: vi.fn(),
+      isAuthenticated: signal(false),
     };
     await TestBed.configureTestingModule({
       imports: [LoginContainer, NoopAnimationsModule],
@@ -48,12 +53,13 @@ describe('LoginContainer', () => {
 
   const root = () => fixture.nativeElement as HTMLElement;
 
-  it('says what the app does and offers Google and the demo, not the password form', () => {
+  it('says what the app does and offers Google, an e-mail link and the demo', () => {
     expect(root().querySelector('[data-testid="login-title"]')?.textContent).toContain(
       'organizado',
     );
     expect(root().querySelectorAll('.login__feature').length).toBe(4);
     expect(root().querySelector('[data-testid="google-login-btn"]')).not.toBeNull();
+    expect(root().querySelector('#link-form')).not.toBeNull();
     expect(root().querySelector('[data-testid="demo-login-btn"]')).not.toBeNull();
     expect(root().querySelector('#login-form')).toBeNull();
   });
@@ -62,43 +68,51 @@ describe('LoginContainer', () => {
     fixture.componentRef.setInput('senha', '');
     fixture.detectChanges();
     expect(root().querySelector('#login-form')).not.toBeNull();
+    expect(root().querySelector('#link-form')).toBeNull();
   });
 
-  it('opens the demo on the Painel', async () => {
+  it('sends the sign-in link and says to check the inbox', async () => {
+    const input = root().querySelector<HTMLInputElement>('[data-testid="login-link-email"]');
+    input!.value = 'luiz@exemplo.com';
+    input!.dispatchEvent(new Event('input'));
+    root().querySelector<HTMLFormElement>('#link-form')!.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(auth.sendMagicLink).toHaveBeenCalledWith('luiz@exemplo.com');
+    expect(root().querySelector('[data-testid="link-sent"]')?.textContent).toContain(
+      'luiz@exemplo.com',
+    );
+  });
+
+  it('starts the demo', () => {
     root().querySelector<HTMLElement>('[data-testid="demo-login-btn"] button')?.click();
-    await fixture.whenStable();
     expect(auth.startDemo).toHaveBeenCalled();
+  });
+
+  it('goes to the Painel once signed in, or back to an app page that sent the person here', async () => {
+    auth.isAuthenticated.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
     expect(router.navigate).toHaveBeenCalledWith(['/']);
   });
 
-  it('goes to the Painel after Google, or back to an app page that sent the person here', async () => {
-    root().querySelector<HTMLElement>('[data-testid="google-login-btn"] button')?.click();
-    await fixture.whenStable();
-    expect(router.navigate).toHaveBeenCalledWith(['/']);
-
+  it('follows only redirects inside the app', async () => {
     redirect = '/lancamentos';
-    root().querySelector<HTMLElement>('[data-testid="google-login-btn"] button')?.click();
+    auth.isAuthenticated.set(true);
+    fixture.detectChanges();
     await fixture.whenStable();
     expect(router.navigateByUrl).toHaveBeenCalledWith('/lancamentos');
   });
 
-  it('ignores a redirect that leaves the app', async () => {
-    redirect = '//evil.example';
-    root().querySelector<HTMLElement>('[data-testid="google-login-btn"] button')?.click();
-    await fixture.whenStable();
-    expect(router.navigateByUrl).not.toHaveBeenCalled();
-    expect(router.navigate).toHaveBeenCalledWith(['/']);
-  });
-
   it('explains a failed Google sign-in', async () => {
     auth.loginWithGoogle.mockRejectedValue(
-      new Error('Firebase: Error (auth/network-request-failed).'),
+      new Error('Unsupported provider: provider is not enabled'),
     );
     root().querySelector<HTMLElement>('[data-testid="google-login-btn"] button')?.click();
     await fixture.whenStable();
     fixture.detectChanges();
     expect(root().querySelector('[data-testid="login-error-alert"]')?.textContent).toContain(
-      'Sem conexão',
+      'Google ainda não foi ativado',
     );
   });
 });

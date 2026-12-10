@@ -18,6 +18,7 @@ function tx(partial: Partial<Transaction>): Transaction {
     categoryId: null,
     paymentMethodId: null,
     recurringId: null,
+    debtId: null,
     installment: null,
     notes: '',
     createdAt: '',

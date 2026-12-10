@@ -27,6 +27,95 @@
       </div>
     </enr-surface>
 
+    @for (invite of myInvites(); track invite.walletId) {
+      <enr-surface testId="my-invite">
+        <div class="settings__invite">
+          <enr-icon name="group_add" color="var(--enr-primary)" />
+          <p>
+            <strong>{{ invite.invitedByName || 'Alguém' }}</strong> convidou você para dividir a
+            carteira da casa.
+          </p>
+          <enr-button
+            label="Entrar na carteira"
+            icon="check"
+            testId="accept-invite"
+            [compact]="true"
+            (pressed)="acceptInvite(invite)"
+          />
+        </div>
+      </enr-surface>
+    }
+
+    <enr-section title="Pessoas da casa" icon="group" [count]="(members() ?? []).length">
+      <enr-surface>
+        <div class="settings__stack">
+          <p class="settings__lead">
+            Quem você convidar vê e edita os mesmos lançamentos, fixas e dívidas, em tempo real.
+          </p>
+          <ul class="settings__people">
+            @for (member of members() ?? []; track member.userId) {
+              <li class="settings__person" data-testid="member">
+                <enr-avatar [name]="member.name || member.email || ''" [photoUrl]="null" />
+                <span class="settings__item-text">
+                  <span>{{ member.name || member.email }}</span>
+                  <small
+                    >{{ member.role === 'owner' ? 'Dona da carteira' : 'Pode editar' }} ·
+                    {{ member.email }}</small
+                  >
+                </span>
+                @if (isOwner() && member.role !== 'owner') {
+                  <enr-icon-button
+                    icon="person"
+                    variant="danger"
+                    ariaLabel="Tirar da carteira"
+                    tooltip="Tirar da carteira"
+                    (pressed)="removeMember(member.userId, member.name || member.email || '')"
+                  />
+                }
+              </li>
+            }
+            @for (invite of invites() ?? []; track invite.email) {
+              <li class="settings__person" data-testid="pending-invite">
+                <enr-avatar [name]="invite.email" [photoUrl]="null" />
+                <span class="settings__item-text">
+                  <span>{{ invite.email }}</span>
+                  <small>Convite enviado · entra quando fizer login com este e-mail</small>
+                </span>
+                <enr-icon-button
+                  icon="close"
+                  ariaLabel="Cancelar convite"
+                  tooltip="Cancelar convite"
+                  (pressed)="cancelInvite(invite.email)"
+                />
+              </li>
+            }
+          </ul>
+          @if (!isDemo()) {
+            <form class="settings__invite-form" (ngSubmit)="sendInvite()">
+              <enr-text-field
+                label="Convidar por e-mail"
+                type="email"
+                placeholder="pessoa@email.com"
+                testId="invite-email"
+                [formControl]="inviteEmail"
+                [error]="inviteError()"
+              />
+              <enr-button
+                type="submit"
+                label="Convidar"
+                icon="person_add"
+                variant="secondary"
+                testId="invite-send"
+                [loading]="inviting()"
+              />
+            </form>
+          } @else {
+            <p class="settings__lead">Crie sua conta para convidar outras pessoas.</p>
+          }
+        </div>
+      </enr-surface>
+    </enr-section>
+
     <enr-section title="Aparência" icon="palette">
       <enr-surface>
         <enr-segmented-control
@@ -148,6 +237,64 @@
             <li class="settings__empty">Cadastre cartões, contas e Pix de cada pessoa da casa.</li>
           }
         </ul>
+      </enr-surface>
+    </enr-section>
+
+    <enr-section title="Importar do Notion" icon="download">
+      <enr-surface testId="import-card">
+        <div class="settings__stack">
+          <p class="settings__lead">
+            No Notion, abra a tabela Despesas/Receitas, toque em ⋯ → Exportar → Markdown &amp; CSV e
+            escolha aqui o arquivo .csv. Os lançamentos entram com status, mês, vencimento, parcela
+            e forma de pagamento.
+          </p>
+          <input
+            #csvInput
+            class="settings__file"
+            type="file"
+            accept=".csv,text/csv"
+            data-testid="import-file"
+            (change)="readCsv($event)"
+          />
+          <enr-button
+            label="Escolher arquivo CSV"
+            icon="download"
+            variant="secondary"
+            testId="import-pick"
+            (pressed)="csvInput.click()"
+          />
+          @if (importPreview(); as preview) {
+            <div class="settings__import" data-testid="import-preview">
+              <p>
+                <strong>{{ preview.rows.length }} lançamentos</strong>
+                @if (preview.range) {
+                  de {{ preview.range }}
+                }
+                · despesas <enr-amount [cents]="preview.expense" size="sm" /> · receitas
+                <enr-amount [cents]="preview.income" size="sm" />
+              </p>
+              @if (preview.problems.length > 0) {
+                <ul class="settings__problems">
+                  @for (problem of preview.problems.slice(0, 5); track problem) {
+                    <li>{{ problem }}</li>
+                  }
+                  @if (preview.problems.length > 5) {
+                    <li>… e mais {{ preview.problems.length - 5 }}</li>
+                  }
+                </ul>
+              }
+              @if (preview.rows.length > 0) {
+                <enr-button
+                  [label]="'Importar ' + preview.rows.length + ' lançamentos'"
+                  icon="check"
+                  testId="import-confirm"
+                  [loading]="importing()"
+                  (pressed)="confirmImport()"
+                />
+              }
+            </div>
+          }
+        </div>
       </enr-surface>
     </enr-section>
 

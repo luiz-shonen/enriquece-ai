@@ -157,6 +157,15 @@
     gap: var(--enr-space-sm);
   }
 
+  &__debts {
+    align-items: baseline;
+    color: var(--enr-on-surface-variant);
+    display: flex;
+    font: var(--enr-text-body-sm);
+    justify-content: space-between;
+    margin: 0;
+  }
+
   &__list {
     @include page.row-list;
   }

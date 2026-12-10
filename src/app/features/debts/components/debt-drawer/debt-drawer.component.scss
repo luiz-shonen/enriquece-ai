@@ -1,0 +1,63 @@
+@use '../../../form';
+@include form.styles;
+
+.debt-form__status {
+  background: var(--enr-surface-container-low);
+  border-radius: var(--enr-radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--enr-space-sm);
+  padding: var(--enr-space-md);
+}
+
+.debt-form__status-row {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--enr-space-sm);
+  justify-content: space-between;
+
+  span {
+    color: var(--enr-on-surface-variant);
+    font: var(--enr-text-body-sm);
+  }
+}
+
+.debt-form__status-caption,
+.debt-form__hint,
+.debt-form__total {
+  color: var(--enr-on-surface-variant);
+  font: var(--enr-text-body-sm);
+  margin: 0;
+}
+
+.debt-form__pay {
+  align-items: flex-start;
+  display: flex;
+  gap: var(--enr-space-sm);
+
+  enr-text-field {
+    flex: 1;
+  }
+}
+
+.debt-form__calc {
+  border: 1px solid var(--enr-outline-variant);
+  border-radius: var(--enr-radius-sm);
+  padding: var(--enr-space-sm) var(--enr-space-md);
+
+  summary {
+    color: var(--enr-primary);
+    cursor: pointer;
+    font: var(--enr-text-body-sm);
+    font-weight: var(--enr-font-weight-semibold);
+    min-block-size: var(--enr-touch-min);
+    padding-block: var(--enr-space-sm);
+  }
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--enr-space-sm);
+  }
+}

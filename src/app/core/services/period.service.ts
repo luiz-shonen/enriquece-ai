@@ -25,6 +25,10 @@ export class PeriodService {
     return current.year === period.year && current.index === period.index;
   });
 
+  set(period: Period): void {
+    this.update(period);
+  }
+
   setKind(kind: PeriodKind): void {
     this.update(changePeriodKind(this.period(), kind));
   }
@@ -50,7 +54,9 @@ export class PeriodService {
   private restore(): Period | null {
     try {
       const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null') as Period | null;
-      return saved && ['mes', 'trimestre', 'semestre', 'ano'].includes(saved.kind) ? saved : null;
+      return saved && ['mes', 'trimestre', 'semestre', 'ano', 'seis-meses'].includes(saved.kind)
+        ? saved
+        : null;
     } catch {
       return null;
     }

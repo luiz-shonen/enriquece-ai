@@ -1,16 +1,31 @@
 import type {
   Category,
+  Debt,
   PaymentMethod,
   RecurringRule,
   Transaction,
   Wallet,
+  WalletMember,
 } from '../models/finance.model';
 import { DEFAULT_WALLET_SETTINGS } from '../models/finance.model';
 import { addMonths, currentMonthKey, dayInMonth, daysUntil } from '../utils/period.utils';
 
 export const DEMO_UID = 'demo-user';
+export const DEMO_WALLET_ID = 'demo-wallet';
 
-type Doc = Record<string, unknown> & { id: string };
+/** Everything the demo keeps in the browser, table by table. */
+export interface DemoStore {
+  wallet: Wallet;
+  categories: Category[];
+  payment_methods: PaymentMethod[];
+  recurring_rules: RecurringRule[];
+  transactions: Transaction[];
+  debts: Debt[];
+  wallet_members: WalletMember[];
+}
+
+const CAR_DEBT_ID = 'divida-carro';
+const LOAN_DEBT_ID = 'divida-emprestimo';
 
 /** The categories every new wallet starts with; the person renames, adds or removes later. */
 export const DEFAULT_CATEGORIES: readonly Omit<Category, 'id'>[] = [
@@ -24,6 +39,7 @@ export const DEFAULT_CATEGORIES: readonly Omit<Category, 'id'>[] = [
   { name: 'Beleza e cuidados', kind: 'despesa', hue: 'pink', budget: 0 },
   { name: 'Lazer', kind: 'despesa', hue: 'orange', budget: 0 },
   { name: 'Educação', kind: 'despesa', hue: 'grape', budget: 0 },
+  { name: 'Dívidas e empréstimos', kind: 'despesa', hue: 'yellow', budget: 0 },
   { name: 'Outros', kind: 'despesa', hue: 'gray', budget: 0 },
   { name: 'Salário', kind: 'receita', hue: 'teal', budget: 0 },
   { name: 'Renda extra', kind: 'receita', hue: 'yellow', budget: 0 },
@@ -193,16 +209,20 @@ const VARIABLE: readonly {
  * rules, so the next month is launched by the app itself. Months before this one are paid;
  * this month is paid up to a few days ago, with one bill left overdue.
  */
-export function buildDemoStore(today = new Date()): Record<string, Doc[]> {
+export function buildDemoStore(today = new Date()): DemoStore {
   const now = today.toISOString();
   const current = currentMonthKey(today);
   const months = [-3, -2, -1, 0].map((offset) => addMonths(current, offset));
-  const walletPath = `wallets/${DEMO_UID}`;
+  const categories: Category[] = DEFAULT_CATEGORIES.map((c) => ({
+    id: categorySlug(c.name),
+    ...c,
+  }));
+  const methods: PaymentMethod[] = DEMO_METHODS.map((m) => ({
+    id: methodId(m.owner, m.name),
+    ...m,
+  }));
 
-  const categories: Doc[] = DEFAULT_CATEGORIES.map((c) => ({ id: categorySlug(c.name), ...c }));
-  const methods: Doc[] = DEMO_METHODS.map((m) => ({ id: methodId(m.owner, m.name), ...m }));
-
-  const rules: Doc[] = FIXED.map((f, index) => {
+  const rules: RecurringRule[] = FIXED.map((f, index) => {
     const id = `fixa-${index + 1}`;
     const startMonth = f.installments
       ? addMonths(months[0], -(f.installments.firstNumber - 1))
@@ -217,6 +237,7 @@ export function buildDemoStore(today = new Date()): Record<string, Doc[]> {
       installments: f.installments?.total ?? null,
       categoryId: categorySlug(f.category),
       paymentMethodId: categorySlug(f.method),
+      debtId: f.installments ? CAR_DEBT_ID : null,
       active: true,
       notes: '',
       launchedMonths: months,
@@ -226,7 +247,7 @@ export function buildDemoStore(today = new Date()): Record<string, Doc[]> {
     return { id, ...rule };
   });
 
-  const transactions: Doc[] = [];
+  const transactions: Transaction[] = [];
   const push = (t: Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'>) => {
     const dueSoonOrLater = t.dueDate ? daysUntil(t.dueDate, today) > -4 : false;
     const isPast = t.month < current;
@@ -258,6 +279,7 @@ export function buildDemoStore(today = new Date()): Record<string, Doc[]> {
         categoryId: categorySlug(f.category),
         paymentMethodId: categorySlug(f.method),
         recurringId: `fixa-${index + 1}`,
+        debtId: f.installments ? CAR_DEBT_ID : null,
         installment:
           number && f.installments ? { current: number, total: f.installments.total } : null,
         notes: '',
@@ -276,26 +298,86 @@ export function buildDemoStore(today = new Date()): Record<string, Doc[]> {
         categoryId: categorySlug(v.category),
         paymentMethodId: categorySlug(v.method),
         recurringId: null,
+        debtId: null,
         installment: null,
         notes: '',
       });
     });
   });
 
-  const wallet: Omit<Wallet, 'id'> = {
-    name: 'Casa Luiz e Jéssica',
-    ownerId: DEMO_UID,
-    memberIds: [DEMO_UID],
-    settings: DEFAULT_WALLET_SETTINGS,
-    createdAt: now,
-  };
+  // A personal loan without installments: paid down when there is money left.
+  push({
+    kind: 'despesa',
+    description: 'Amortização empréstimo',
+    amount: 150_000,
+    status: 'pago',
+    month: months[2],
+    dueDate: dayInMonth(months[2], 25),
+    paidAt: null,
+    nature: 'variavel',
+    categoryId: categorySlug('Dívidas e empréstimos'),
+    paymentMethodId: categorySlug('Luiz-Pix'),
+    recurringId: null,
+    debtId: LOAN_DEBT_ID,
+    installment: null,
+    notes: '',
+  });
+
+  const carRule = rules.find((r) => r.debtId === CAR_DEBT_ID);
+  const debts: Debt[] = [
+    {
+      id: CAR_DEBT_ID,
+      creditor: 'Itaú',
+      description: 'Financiamento do carro',
+      // What was still owed when the app started tracking it: installments 5 to 18.
+      totalAmount: 339_054 * 14,
+      interestRate: 1.49,
+      startMonth: carRule?.startMonth ?? months[0],
+      status: 'ativa',
+      categoryId: categorySlug('Transporte'),
+      paymentMethodId: categorySlug('Luiz-Itaú'),
+      notes: '',
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: LOAN_DEBT_ID,
+      creditor: 'Nubank',
+      description: 'Empréstimo pessoal',
+      totalAmount: 600_000,
+      interestRate: 3.2,
+      startMonth: months[1],
+      status: 'ativa',
+      categoryId: categorySlug('Dívidas e empréstimos'),
+      paymentMethodId: categorySlug('Luiz-Pix'),
+      notes: 'Pagar quando sobrar no mês',
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
 
   return {
-    wallets: [{ id: DEMO_UID, ...wallet }],
-    users: [{ id: DEMO_UID, name: 'Visitante', email: 'demo@enriquece.ai' }],
-    [`${walletPath}/categories`]: categories,
-    [`${walletPath}/paymentMethods`]: methods,
-    [`${walletPath}/recurring`]: rules,
-    [`${walletPath}/transactions`]: transactions,
+    wallet: {
+      id: DEMO_WALLET_ID,
+      name: 'Casa Luiz e Jéssica',
+      ownerId: DEMO_UID,
+      settings: DEFAULT_WALLET_SETTINGS,
+      createdAt: now,
+    },
+    categories,
+    payment_methods: methods,
+    recurring_rules: rules,
+    transactions,
+    debts,
+    wallet_members: [
+      {
+        walletId: DEMO_WALLET_ID,
+        userId: DEMO_UID,
+        role: 'owner',
+        email: 'demo@enriquece.ai',
+        name: 'Visitante',
+        joinedAt: now,
+      },
+    ],
   };
 }

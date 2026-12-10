@@ -194,6 +194,7 @@ export class RecurringDrawerComponent implements OnInit {
       installments: this.hasInstallments() ? installments : null,
       categoryId: value.categoryId || null,
       paymentMethodId: value.paymentMethodId || null,
+      debtId: this.data().rule?.debtId ?? null,
       active: this.active(),
       notes: this.data().rule?.notes ?? '',
     };

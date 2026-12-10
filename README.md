@@ -1,71 +1,77 @@
 # Enriquece aí
 
-As finanças da casa, fáceis de ver no celular. Receitas e despesas do mês, despesas fixas lançadas sozinhas todo mês, o que falta pagar e o que já venceu, por mês, trimestre, semestre ou ano, com dicas de onde economizar. Nasceu para substituir uma planilha do Notion que era difícil de ler no celular.
+As finanças da casa, fáceis de ver no celular. Receitas e despesas do mês, despesas fixas lançadas sozinhas todo mês, dívidas com o quanto falta pagar, o que já venceu, por mês, trimestre, semestre, ano ou próximos 6 meses, com dicas de onde economizar. Nasceu para substituir uma planilha do Notion que era difícil de ler no celular.
 
-Mesma arquitetura e design system do Organiza aí (Angular 22 + Material 22 + Firebase), com a paleta "Cofre Claro".
+**No ar:** https://luiz-shonen.github.io/enriquece-ai/ (ou "Experimentar sem conta", com dados de exemplo).
+
+Mesma arquitetura e design system do Organiza aí (Angular 22 + Material 22), agora com **Supabase** (Postgres, login e tempo real).
 
 ## Telas
 
-| Rota             | Tela          | O que faz                                                                                                                   |
-| ---------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `/`              | Painel        | Saldo previsto, receitas, despesas, falta pagar, vencidas, dicas, gastos por categoria e gráfico mês a mês                  |
-| `/lancamentos`   | Lançamentos   | Todos os lançamentos do período: filtros, busca, agrupamento, colunas escolhidas; cartões no celular e tabela no computador |
-| `/fixas`         | Fixas         | Despesas e receitas fixas (com parcelas), quanto da receita elas levam                                                      |
-| `/ajustes`       | Ajustes       | Tema, colunas, agrupamento, lançamento automático, categorias (com limite mensal) e formas de pagamento                     |
-| `/login`         | Entrar        | Google, ou "Experimentar sem conta" (demonstração com dados de exemplo, só no navegador)                                    |
-| `/design-system` | Design system | Catálogo `Enr*` (super admins)                                                                                              |
+| Rota             | Tela          | O que faz                                                                                                                                   |
+| ---------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`              | Painel        | Saldo previsto, receitas, despesas, falta pagar, vencidas, dicas, gastos por categoria e por forma de pagamento, dívidas, gráfico mês a mês |
+| `/lancamentos`   | Lançamentos   | Todos os lançamentos do período: filtros, busca, agrupamento, colunas escolhidas; cartões no celular e tabela no computador                 |
+| `/fixas`         | Fixas         | Despesas e receitas fixas (com parcelas), lançadas sozinhas no mês atual e no próximo                                                       |
+| `/dividas`       | Dívidas       | Empréstimos, financiamentos e parcelamentos: quanto falta, parcelas pagas, última parcela, pagamento extra, quitar                          |
+| `/ajustes`       | Ajustes       | Pessoas da casa (convite por e-mail), tema, colunas, categorias, formas de pagamento, importar do Notion                                    |
+| `/login`         | Entrar        | Link por e-mail, senha, Google, ou "Experimentar sem conta"                                                                                 |
+| `/design-system` | Design system | Catálogo `Enr*` (super admins)                                                                                                              |
 
-## Stack
-
-| Camada    | Tecnologia                                  |
-| --------- | ------------------------------------------- |
-| Framework | Angular 22 (Standalone Components, Signals) |
-| UI        | Angular Material 22 por trás dos `Enr*`     |
-| Backend   | Firebase (Firestore, Auth, PWA/NGSW)        |
-| Qualidade | ESLint, Stylelint, Prettier, UI contracts   |
-| Testes    | Vitest 4, Playwright, Firestore emulator    |
-| Git hooks | Husky, lint-staged, commitlint              |
+Atalhos de período (como as visões do Notion): **Este mês, Mês que vem, Próximos 6 meses, Ano atual**.
 
 ## Estrutura
 
 ```
 src/app/
 ├── core/
-│   ├── models/finance.model.ts   # Transaction, RecurringRule, Category, PaymentMethod, Wallet, Period…
-│   ├── services/finance.service.ts  # a carteira ao vivo e todas as gravações
-│   ├── services/period.service.ts   # o período na tela (compartilhado entre Painel e Lançamentos)
-│   ├── utils/                    # dinheiro, períodos, resumo, fixas, dicas (puros e testados)
-│   └── demo/                     # "Experimentar sem conta"
-├── features/                     # dashboard, transactions, recurring, settings, auth, design-system
-└── shared/
-    ├── components/transaction-item/
-    └── ui/                       # design system Enr* (tokens, finance/, drawer/, …)
+│   ├── data/            # FinanceBackend: SupabaseBackend (contas) e o cliente Supabase
+│   ├── demo/            # DemoBackend e dados de exemplo ("Experimentar sem conta")
+│   ├── models/          # Transaction, RecurringRule, Debt, Category, PaymentMethod, Wallet…
+│   ├── services/        # FinanceService (tudo de dinheiro), AuthService, PeriodService…
+│   └── utils/           # dinheiro, períodos, resumo, fixas, dívidas, dicas, importação do Notion
+├── features/            # dashboard, transactions, recurring, debts, settings, auth, design-system
+└── shared/              # componentes compartilhados e o design system Enr* (shared/ui)
+supabase/
+├── migrations/          # esquema, RLS e funções (ensure_wallet, convites)
+└── tests/rls_smoke.sql  # teste das regras de acesso (roda no SQL Editor e desfaz tudo)
 ```
 
-Dados: `wallets/{uid}` com `transactions`, `recurring`, `categories` e `paymentMethods`. Regras e decisões em [`docs/knowledge/decisions/money-and-wallets.md`](docs/knowledge/decisions/money-and-wallets.md).
+Regras de dinheiro, dívidas e importação: [`docs/knowledge/decisions/money-and-wallets.md`](docs/knowledge/decisions/money-and-wallets.md). Supabase e login: [`docs/knowledge/decisions/supabase-and-auth.md`](docs/knowledge/decisions/supabase-and-auth.md).
 
 ## Rodar
 
 ```bash
 npm ci
-npm start            # http://localhost:4200 → "Experimentar sem conta"
+npm start            # http://localhost:4200
 ```
 
-### Firebase (ainda por criar)
+Já aponta para o projeto Supabase (a chave anon é pública por design; o acesso é controlado por RLS).
 
-O projeto Firebase `enriquece-ai` ainda não existe; até lá use a demonstração. Para ligar:
+## Deploy (CI/CD)
 
-1. Crie o projeto no Firebase, ative Authentication (Google) e Firestore.
-2. Troque os ids em `src/environments/firebase-config.ts` e em `.firebaserc`.
-3. Copie `public/runtime-config.example.js` para `public/runtime-config.js` com a chave web.
-4. `npm run deploy` publica hosting, regras e índices.
+- **CI** (`.github/workflows/ci.yml`, em todo PR e push na `main`): Prettier, ESLint, Stylelint, contratos do design system, testes de scripts, Vitest, build e Playwright (computador e celular).
+- **CD** (`.github/workflows/cd.yml`, em todo push na `main`): aplica as migrações novas no Supabase e publica no GitHub Pages.
+
+Para o CD aplicar migrações sozinho, crie dois secrets no GitHub (Settings → Secrets and variables → Actions):
+
+| Secret                  | Onde pegar                                                                 |
+| ----------------------- | -------------------------------------------------------------------------- |
+| `SUPABASE_ACCESS_TOKEN` | supabase.com → Account → Access Tokens → Generate new token                |
+| `SUPABASE_DB_PASSWORD`  | A senha do banco definida ao criar o projeto (Project Settings → Database) |
+
+Sem eles o deploy do site funciona normalmente e as migrações ficam para rodar à mão no SQL Editor.
+
+## Login: o que falta configurar
+
+- **E-mails para outras pessoas:** o envio padrão do Supabase só entrega para o e-mail da sua conta Supabase e poucas mensagens por hora. Para a Jéssica entrar por link ou confirmar uma conta com senha, configure um SMTP (Authentication → Emails → SMTP, por exemplo Resend ou Brevo) ou ative o Google.
+- **Google:** crie um cliente OAuth no Google Cloud (tipo "Aplicativo da Web", URI de redirecionamento `https://tzcjigcatgwhetbenhwz.supabase.co/auth/v1/callback`) e cole o Client ID e o Secret em Authentication → Sign In / Providers → Google.
 
 ## Comandos
 
 ```bash
-npm run quality        # ESLint + Stylelint + UI contracts + testes de scripts + Prettier
+npm run quality        # ESLint + Stylelint + contratos + testes de scripts + Prettier
 npm test -- --watch=false
-npm run test:rules     # regras do Firestore no emulador (precisa de Java 21+)
-npm run test:e2e       # Playwright, Desktop Chrome + Pixel 5, porta 4310
+npm run test:e2e       # Playwright no modo demonstração, porta 4310
 npm run build
 ```

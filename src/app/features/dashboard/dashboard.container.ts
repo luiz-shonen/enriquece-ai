@@ -1,17 +1,19 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import type { PeriodKind, Transaction, TransactionKind } from '../../core/models';
+import type { Transaction, TransactionKind } from '../../core/models';
 import { hueColor } from '../../core/models';
 import { AuthService, DrawerService, FinanceService, PeriodService } from '../../core/services';
 import {
-  PERIOD_KIND_LABELS,
   addMonths,
   buildInsights,
   formatMoney,
   formatMonthKey,
+  debtProgress,
   formatPercent,
+  totalOwed,
   summarize,
 } from '../../core/utils';
+import { PeriodBarComponent } from '../../shared/components/period-bar/period-bar.component';
 import { TransactionItemComponent } from '../../shared/components/transaction-item/transaction-item.component';
 import {
   EnrAmountComponent,
@@ -22,7 +24,6 @@ import {
   EnrInsightCardComponent,
   EnrMonthChartComponent,
   EnrPageLayoutComponent,
-  EnrPeriodSwitcherComponent,
   EnrProgressComponent,
   EnrSectionComponent,
   EnrSkeletonComponent,
@@ -30,12 +31,7 @@ import {
   FeedbackService,
   type EnrBarListItem,
   type EnrMonthChartPoint,
-  type EnrSegmentedOption,
 } from '../../shared/ui';
-
-const PERIOD_OPTIONS: readonly EnrSegmentedOption[] = (
-  ['mes', 'trimestre', 'semestre', 'ano'] as const
-).map((kind) => ({ value: kind, label: PERIOD_KIND_LABELS[kind], testId: `period-${kind}` }));
 
 /** How many tips show before "Ver todas". */
 const INSIGHTS_SHOWN = 3;
@@ -45,6 +41,7 @@ const INSIGHTS_SHOWN = 3;
   selector: 'app-dashboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PeriodBarComponent,
     TransactionItemComponent,
     EnrAmountComponent,
     EnrBarListComponent,
@@ -54,7 +51,6 @@ const INSIGHTS_SHOWN = 3;
     EnrInsightCardComponent,
     EnrMonthChartComponent,
     EnrPageLayoutComponent,
-    EnrPeriodSwitcherComponent,
     EnrProgressComponent,
     EnrSectionComponent,
     EnrSkeletonComponent,
@@ -71,7 +67,6 @@ export class DashboardContainer {
   private readonly router = inject(Router);
   private readonly feedback = inject(FeedbackService);
 
-  protected readonly periodOptions = PERIOD_OPTIONS;
   protected readonly firstName = computed(() => this.auth.displayName().split(' ')[0] ?? '');
   protected readonly ready = this.finance.ready;
   private readonly transactions = computed(() => this.finance.transactions() ?? []);
@@ -159,13 +154,52 @@ export class DashboardContainer {
       description: `Receitas ${formatMoney(m.income)} · Despesas ${formatMoney(m.expense)}`,
     }));
   });
+  /** Despesas of the period by who pays and how ("Luiz · Nubank"): the card bills to come. */
+  protected readonly methodBars = computed<EnrBarListItem[]>(() => {
+    const months = this.periods.months();
+    const totals = new Map<string | null, { total: number; pending: number }>();
+    for (const t of this.transactions()) {
+      if (t.kind !== 'despesa' || !months.includes(t.month)) continue;
+      const entry = totals.get(t.paymentMethodId) ?? { total: 0, pending: 0 };
+      entry.total += t.amount;
+      if (t.status === 'pendente') entry.pending += t.amount;
+      totals.set(t.paymentMethodId, entry);
+    }
+    return [...totals.entries()]
+      .sort((a, b) => b[1].total - a[1].total)
+      .map(([id, { total, pending }]) => ({
+        id: id ?? 'none',
+        label: this.finance.paymentMethodLabel(id) || 'Sem forma de pagamento',
+        color: hueColor(id ? this.finance.paymentMethodById().get(id)?.hue : null),
+        value: total,
+        valueLabel: formatMoney(total),
+        caption: pending > 0 ? `Falta pagar ${formatMoney(pending)}` : 'Tudo pago',
+      }));
+  });
+
+  /** What is still owed across active debts, for the card that links to Dívidas. */
+  protected readonly debtsOwed = computed(() =>
+    totalOwed(
+      (this.finance.debts() ?? [])
+        .filter((d) => d.status === 'ativa')
+        .map((d) => debtProgress(d, this.transactions(), this.finance.recurringRules() ?? [])),
+    ),
+  );
+  protected readonly activeDebts = computed(
+    () => (this.finance.debts() ?? []).filter((d) => d.status === 'ativa').length,
+  );
+
+  protected openMethod(item: EnrBarListItem): void {
+    void this.router.navigate(['/lancamentos'], { queryParams: { forma: item.id } });
+  }
+
+  protected openDebts(): void {
+    void this.router.navigate(['/dividas']);
+  }
+
   protected readonly chartTitle = computed(() =>
     this.periods.months().length === 1 ? 'Últimos 6 meses' : 'Mês a mês',
   );
-
-  protected changeKind(kind: string): void {
-    this.periods.setKind(kind as PeriodKind);
-  }
 
   protected newTransaction(kind: TransactionKind): void {
     this.drawer.open({

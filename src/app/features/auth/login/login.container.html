@@ -30,7 +30,79 @@
         </div>
       }
 
-      @if (emailSignIn()) {
+      @if (infoMessage(); as info) {
+        <div class="login__info" role="status" data-testid="login-info">
+          <enr-icon name="mail" color="currentColor" />
+          {{ info }}
+        </div>
+      }
+
+      <div class="login__actions">
+        <enr-button
+          [disabled]="loading()"
+          data-testid="google-login-btn"
+          label="Entrar com Google"
+          variant="primary"
+          [fullWidth]="true"
+          imageSrc="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+          (pressed)="loginWithGoogle()"
+        />
+      </div>
+
+      <div class="login__divider"><span class="login__divider-text">ou com seu e-mail</span></div>
+
+      @if (mode() === 'link') {
+        @if (linkSentTo(); as sentTo) {
+          <div class="login__info" role="status" data-testid="link-sent">
+            <enr-icon name="mail" color="currentColor" />
+            <span>
+              Enviamos um link para <strong>{{ sentTo }}</strong
+              >. Abra o e-mail neste aparelho e toque no link para entrar.
+            </span>
+          </div>
+          <enr-button
+            label="Usar outro e-mail"
+            variant="text"
+            [fullWidth]="true"
+            (pressed)="linkSentTo.set('')"
+          />
+        } @else {
+          <form [formGroup]="linkForm" (ngSubmit)="sendLink()" class="login__form" id="link-form">
+            <enr-text-field
+              label="E-mail"
+              type="email"
+              placeholder="seu@email.com"
+              testId="login-link-email"
+              formControlName="email"
+              [error]="
+                !linkForm.controls.email.touched
+                  ? ''
+                  : linkForm.controls.email.hasError('required')
+                    ? 'E-mail é obrigatório'
+                    : linkForm.controls.email.hasError('valueObject')
+                      ? 'Digite um e-mail válido'
+                      : ''
+              "
+            />
+            <enr-button
+              type="submit"
+              data-testid="send-link-btn"
+              label="Receber link de acesso"
+              icon="send"
+              variant="secondary"
+              [loading]="loading()"
+              [fullWidth]="true"
+            />
+          </form>
+        }
+        <enr-button
+          label="Prefiro entrar com senha"
+          variant="text"
+          testId="use-password"
+          [fullWidth]="true"
+          (pressed)="mode.set('senha')"
+        />
+      } @else {
         <form [formGroup]="form" (ngSubmit)="submit()" class="login__form" id="login-form">
           <enr-text-field
             label="E-mail"
@@ -74,25 +146,29 @@
             [loading]="loading()"
             [fullWidth]="true"
           />
+          <enr-button
+            data-testid="create-account-btn"
+            label="Criar conta com esta senha"
+            variant="secondary"
+            [disabled]="loading()"
+            [fullWidth]="true"
+            (pressed)="createAccount()"
+          />
         </form>
-        <div class="login__divider"><span class="login__divider-text">ou</span></div>
+        <enr-button
+          label="Receber um link por e-mail"
+          variant="text"
+          [fullWidth]="true"
+          (pressed)="mode.set('link')"
+        />
       }
 
       <div class="login__actions">
         <enr-button
-          [disabled]="loading()"
-          data-testid="google-login-btn"
-          label="Entrar com Google"
-          variant="primary"
-          [fullWidth]="true"
-          imageSrc="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
-          (pressed)="loginWithGoogle()"
-        />
-        <enr-button
           data-testid="demo-login-btn"
           label="Experimentar sem conta"
           icon="science"
-          variant="secondary"
+          variant="tonal"
           [fullWidth]="true"
           (pressed)="tryDemo()"
         />

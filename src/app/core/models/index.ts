@@ -1,7 +1,6 @@
 export * from './finance.model';
 export type { AuthUser } from './user.model';
 export type { ThemeMode } from './theme.model';
-export type { FirestoreBatchOperations } from './firestore-gateway.models';
 export type { ConfirmDialogData, EnrConfirmDialogData, EnrDialogChoice } from './dialog.model';
 export type {
   AppDrawerRequest,
@@ -15,6 +14,8 @@ export type {
   CategoryDrawerData,
   PaymentMethodDrawerRequest,
   PaymentMethodDrawerData,
+  DebtDrawerRequest,
+  DebtDrawerData,
 } from './drawer.model';
 export type {
   DesignSystemNavigationItem,

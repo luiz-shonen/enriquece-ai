@@ -1,0 +1,197 @@
+<enr-drawer-panel
+  [heading]="isEdit() ? form.controls.creditor.value || 'Dívida' : 'Nova dívida'"
+  [eyebrow]="isEdit() ? 'Dívida' : 'Empréstimo, financiamento, parcelamento'"
+  testId="debt-drawer"
+  (closed)="closed.emit()"
+>
+  @if (progress(); as p) {
+    <section class="debt-form__status" aria-label="Situação">
+      <div class="debt-form__status-row">
+        <span>Falta pagar</span>
+        <enr-amount [cents]="p.remaining" size="lg" tone="expense" />
+      </div>
+      <enr-progress [value]="p.percent" variant="success" ariaLabel="Quanto já foi pago" />
+      <p class="debt-form__status-caption">
+        Pago <enr-amount [cents]="p.paid" size="sm" /> de
+        <enr-amount [cents]="p.debt.totalAmount" size="sm" />
+        @if (p.totalInstallments) {
+          · {{ p.paidInstallments }} parcelas pagas · última em {{ monthLabel(p.lastMonth) }}
+        }
+      </p>
+      @if (p.debt.status === 'ativa') {
+        <div class="debt-form__pay">
+          <enr-text-field
+            label="Pagamento extra (R$)"
+            placeholder="0,00"
+            inputMode="decimal"
+            testId="debt-extra-amount"
+            [formControl]="extraPayment"
+            [mask]="maskMoney"
+            hint="Entra como despesa paga hoje e abate da dívida."
+          />
+          <enr-button
+            label="Registrar"
+            icon="paid"
+            variant="secondary"
+            testId="debt-extra-save"
+            (pressed)="registerPayment()"
+          />
+        </div>
+      }
+    </section>
+  }
+
+  <form class="transaction-form" [formGroup]="form" (ngSubmit)="save()">
+    <div class="transaction-form__row">
+      <enr-text-field
+        label="Com quem"
+        placeholder="Ex.: Itaú, Nubank, Tio João"
+        testId="debt-creditor"
+        formControlName="creditor"
+        [required]="true"
+        [error]="fieldError(form.controls.creditor, 'Diga com quem é a dívida')"
+      />
+      <enr-text-field
+        label="O que é"
+        placeholder="Ex.: Financiamento do carro"
+        testId="debt-description"
+        formControlName="description"
+        [error]="fieldError(form.controls.description, '')"
+      />
+    </div>
+
+    @if (!isEdit()) {
+      <enr-toggle
+        label="Pago em parcelas mensais"
+        testId="debt-plan-toggle"
+        [checked]="hasPlan()"
+        (checkedChange)="hasPlan.set($event)"
+      />
+    }
+
+    @if (hasPlan() && !isEdit()) {
+      <div class="transaction-form__row transaction-form__row--compact">
+        <enr-text-field
+          label="Parcelas"
+          type="number"
+          inputMode="numeric"
+          [min]="1"
+          testId="debt-installments"
+          formControlName="installments"
+        />
+        <enr-text-field
+          label="Próxima a pagar"
+          type="number"
+          inputMode="numeric"
+          [min]="1"
+          testId="debt-next"
+          formControlName="nextInstallment"
+          hint="1 se começa agora"
+        />
+      </div>
+      <div class="transaction-form__row transaction-form__row--compact">
+        <enr-text-field
+          label="Valor da parcela (R$)"
+          placeholder="0,00"
+          inputMode="decimal"
+          testId="debt-installment-amount"
+          formControlName="installmentAmount"
+          [mask]="maskMoney"
+        />
+        <enr-select-field
+          label="Vence todo"
+          testId="debt-day"
+          formControlName="dueDay"
+          [options]="dayOptions"
+        />
+      </div>
+      <p class="debt-form__total" data-testid="debt-plan-total">
+        Falta pagar: <enr-amount [cents]="planTotal()" />
+      </p>
+      <details class="debt-form__calc">
+        <summary>Calcular a parcela pelo valor e pelos juros</summary>
+        <div class="transaction-form__row transaction-form__row--compact">
+          <enr-text-field
+            label="Valor emprestado (R$)"
+            placeholder="0,00"
+            inputMode="decimal"
+            formControlName="total"
+            [mask]="maskMoney"
+          />
+          <enr-text-field label="Juros ao mês (%)" placeholder="Ex.: 2,5" formControlName="rate" />
+        </div>
+        @if (suggestion(); as s) {
+          <enr-button
+            variant="tonal"
+            icon="sell"
+            [compact]="true"
+            [label]="'Usar ' + s.label"
+            (pressed)="useSuggestion()"
+          />
+        }
+      </details>
+    } @else {
+      <div class="transaction-form__row transaction-form__row--compact">
+        <enr-text-field
+          label="Quanto deve (R$)"
+          placeholder="0,00"
+          inputMode="decimal"
+          testId="debt-total"
+          formControlName="total"
+          [mask]="maskMoney"
+          [required]="true"
+        />
+        <enr-text-field label="Juros ao mês (%)" placeholder="Ex.: 2,5" formControlName="rate" />
+      </div>
+      @if (hasExistingPlan()) {
+        <p class="debt-form__hint">As parcelas desta dívida ficam em Fixas.</p>
+      }
+    }
+
+    <div class="transaction-form__row">
+      <enr-select-field
+        label="Categoria"
+        testId="debt-category"
+        formControlName="categoryId"
+        [options]="categoryOptions()"
+      />
+      <enr-select-field
+        label="Forma de pagamento"
+        testId="debt-payment"
+        formControlName="paymentMethodId"
+        [options]="paymentOptions()"
+      />
+    </div>
+
+    <enr-textarea-field label="Observações" formControlName="notes" [rows]="2" [maxLength]="300" />
+  </form>
+
+  <ng-container enrDrawerActions>
+    @if (isEdit()) {
+      <enr-icon-button
+        icon="delete_outline"
+        variant="danger"
+        ariaLabel="Excluir dívida"
+        tooltip="Excluir"
+        testId="debt-delete"
+        (pressed)="remove()"
+      />
+      @if (progress()?.debt?.status === 'ativa') {
+        <enr-button
+          label="Quitar"
+          icon="done_all"
+          variant="text"
+          testId="debt-settle"
+          (pressed)="settle()"
+        />
+      }
+    }
+    <enr-button
+      label="Salvar"
+      icon="save"
+      testId="debt-save"
+      [loading]="saving()"
+      (pressed)="save()"
+    />
+  </ng-container>
+</enr-drawer-panel>
