@@ -1,0 +1,33 @@
+<mat-chip-grid #grid class="enr-editable-chip" [attr.aria-label]="placeholder()">
+  <mat-chip-row
+    class="enr-editable-chip__chip"
+    [class.enr-editable-chip__chip--selected]="selected()"
+    [editable]="!disabled()"
+    [disabled]="disabled()"
+    [highlighted]="selected()"
+    [value]="hasValue() ? value() : ''"
+    [attr.data-testid]="testId() || null"
+    [aria-description]="'Enter ou toque no lápis para editar ' + label()"
+    (edited)="finish($event)"
+    (click)="startOnClick()"
+    (keydown.escape)="cancel()"
+    (removed)="cleared.emit()"
+  >
+    @if (!disabled()) {
+      <button
+        matChipEdit
+        type="button"
+        [attr.aria-label]="'Editar ' + label()"
+        [matTooltip]="'Editar ' + label()"
+      >
+        <enr-icon name="edit" size="sm" color="currentColor" />
+      </button>
+    }
+    {{ label() }}
+    @if (hasValue() && !disabled()) {
+      <button matChipRemove type="button" aria-label="Limpar" matTooltip="Limpar">
+        <enr-icon name="cancel" size="sm" color="currentColor" />
+      </button>
+    }
+  </mat-chip-row>
+</mat-chip-grid>

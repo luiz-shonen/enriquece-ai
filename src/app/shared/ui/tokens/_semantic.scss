@@ -1,0 +1,255 @@
+@use 'foundation';
+
+// Canonical Responsive Breakpoints (AD-036)
+$breakpoint-sm: 600px;
+$breakpoint-md: 900px;
+$breakpoint-lg: 1200px;
+
+@mixin mobile {
+  @media (max-width: #{$breakpoint-sm - 1px}) {
+    @content;
+  }
+}
+
+@mixin tablet {
+  @media (min-width: #{$breakpoint-sm}) {
+    @content;
+  }
+}
+
+@mixin desktop {
+  @media (min-width: #{$breakpoint-md}) {
+    @content;
+  }
+}
+
+@mixin wide {
+  @media (min-width: #{$breakpoint-lg}) {
+    @content;
+  }
+}
+
+// Semantic roles. Light values live on :root; html.dark only redefines roles,
+// so components never need a theme selector.
+// Palette "Cofre Claro": calm white surfaces, a deep teal for actions, money colours
+// with one meaning each: green for receitas and paid, coral red for despesas, amber for
+// pending, gold for insights. Colour is never the only signal: amounts carry a sign
+// and statuses carry a label.
+@mixin apply() {
+  @include foundation.apply;
+
+  :root {
+    // Brand: deep teal drives actions; indigo carries dates and info; gold marks insights.
+    --enr-accent: #c77700;
+    --enr-accent-container: #fff6e0;
+    --enr-on-accent-container: #8a5200;
+    --enr-primary: #0f766e;
+    --enr-on-primary: #fff;
+    --enr-primary-container: #e1f5f2;
+    --enr-on-primary-container: #0b5650;
+    --enr-secondary: #3b5bdb;
+    --enr-on-secondary: #fff;
+    --enr-secondary-container: #edf2ff;
+    --enr-on-secondary-container: #2f44ad;
+    --enr-secondary-container-edge: #d0dbff;
+    --enr-tertiary: #2b8a3e;
+    --enr-on-tertiary: #fff;
+    --enr-tertiary-container: #ebfbee;
+    --enr-on-tertiary-container: #2b8a3e;
+    --enr-tertiary-container-edge: #c3eccb;
+
+    // Money: one meaning each, in both themes.
+    --enr-income: #2b8a3e;
+    --enr-income-container: #ebfbee;
+    --enr-expense: #c92a2a;
+    --enr-expense-container: #fff0f0;
+    --enr-pending: #a85d00;
+    --enr-pending-container: #fff4dc;
+
+    // Status
+    --enr-error: #c92a2a;
+    --enr-on-error: #fff;
+
+    // Filled destructive button ("Excluir lançamento"): white text on a deep red, both themes.
+    --enr-danger-fill: #c92a2a;
+    --enr-on-danger-fill: #fff;
+
+    // Backing for other brands' marks: none on light surfaces.
+    --enr-brand-mark-badge: transparent;
+
+    // Behind a brand mark on a filled button (the "G" of "Entrar com Google").
+    --enr-brand-mark-disc: #fff;
+    --enr-error-container: #ffe3e3;
+    --enr-on-error-container: #a51111;
+    --enr-warning: #e8a200;
+    --enr-on-warning: #000;
+    --enr-warning-ink: #7a5200;
+
+    // Count bubble that needs attention ("Pendentes 3"): white text, 5:1 on this amber.
+    --enr-attention-count-bg: #a85d00;
+    --enr-on-attention-count: #fff;
+    --enr-success: #2b8a3e;
+    --enr-on-success: #fff;
+    --enr-success-container: #ebfbee;
+    --enr-on-success-container: #2b8a3e;
+    --enr-info: #3b5bdb;
+    --enr-on-info: #fff;
+    --enr-info-container: #edf2ff;
+    --enr-on-info-container: #2f44ad;
+
+    // Surfaces, text and outlines (Material 3 vocabulary).
+    --enr-canvas: #f7f9f9;
+    --enr-surface: #fff;
+    --enr-surface-container-low: #f3f6f6;
+    --enr-surface-container: #f0f4f4;
+    --enr-surface-container-high: #e3ecea;
+    --enr-surface-variant: #f0f4f4;
+    --enr-on-surface: #15201f;
+    --enr-on-surface-variant: #55625f;
+    --enr-on-surface-muted: #55625f;
+    --enr-outline: #cfd8d6;
+    --enr-outline-variant: #e3ecea;
+
+    // Interaction states
+    --enr-state-hover: color-mix(in srgb, var(--enr-primary) 8%, transparent);
+    --enr-state-selected: color-mix(in srgb, var(--enr-primary) 16%, transparent);
+    --enr-focus-ring: 0 0 0 3px color-mix(in srgb, var(--enr-primary) 35%, transparent);
+    --enr-scrim: rgb(8 20 18 / 0.45);
+
+    // App chrome (header, bottom navigation, sheets, dialogs)
+    --enr-chrome-tint: rgb(255 255 255 / 0.86);
+    --enr-chrome-edge: rgb(21 32 31 / 0.06);
+    --enr-chrome-shadow: rgba(0, 0, 0, 0.18);
+    --enr-chrome-blur: blur(12px);
+    --enr-dialog-bg: #fff;
+    --enr-nav-active-bg: var(--enr-primary-container);
+    --enr-nav-active-ink: var(--enr-on-primary-container);
+
+    // Feedback text on surfaces (snackbars)
+    --enr-feedback-success-ink: #2b8a3e;
+    --enr-feedback-error-ink: #a51111;
+    --enr-feedback-info-ink: #2f44ad;
+    --enr-glass-edge: var(--enr-outline-variant);
+
+    // Form fields
+    --enr-field-fill: #fff;
+    --enr-field-text: #15201f;
+
+    // Cards: solid surface, hairline border and a teal-tinted ground shadow.
+    --enr-glass-bg: var(--enr-surface);
+    --enr-glass-bg-strong: var(--enr-surface);
+    --enr-glass-ring-color: var(--enr-outline-variant);
+    --enr-glass-shadow: 0 2px 0 rgb(15 118 110 / 0.06);
+    --enr-shadow-xs: 0 1px 2px rgba(21, 32, 31, 0.04);
+    --enr-shadow-sm: 0 2px 6px rgba(21, 32, 31, 0.08);
+    --enr-shadow-md: 0 4px 12px rgba(21, 32, 31, 0.1);
+    --enr-shadow-lg: 0 6px 18px rgb(15 118 110 / 0.12);
+    --enr-shadow-overlay: 0 16px 40px rgba(0, 0, 0, 0.24);
+    --enr-shadow-primary: none;
+    --enr-shadow-primary-hover: 0 4px 12px color-mix(in srgb, var(--enr-primary) 28%, transparent);
+    --enr-shadow-text: 0 2px 8px rgba(0, 0, 0, 0.4);
+
+    // Actions are solid teal; the green gradient is reserved for progress (paid, goals).
+    --enr-gradient-primary: linear-gradient(var(--enr-primary), var(--enr-primary));
+    --enr-gradient-border: linear-gradient(var(--enr-outline-variant), var(--enr-outline-variant));
+    --enr-gradient-highlight: linear-gradient(90deg, #20c997, #12b886 50%, #0ca678);
+    --enr-gradient-brand: linear-gradient(90deg, #0f766e, #12b886 55%, #f0b429);
+    --enr-gradient-confirmation: linear-gradient(135deg, #12b886 0%, #74c69d 100%);
+
+    // The balance hero on the dashboard: white text on deep teal, both themes.
+    --enr-gradient-hero: linear-gradient(135deg, #0b5650 0%, #0f766e 55%, #138a72 100%);
+    --enr-on-hero: #fff;
+    --enr-on-hero-muted: rgb(255 255 255 / 0.8);
+    --enr-hero-chip: rgb(255 255 255 / 0.14);
+    --enr-progress-track: #e3ecea;
+
+    // User categories pick one of these hues; enr-badge `hue` tints them per theme.
+    --enr-category-tint: 12%;
+    --enr-category-ink: 72%;
+    --enr-hue-teal: #0ca678;
+    --enr-hue-blue: #1c7ed6;
+    --enr-hue-indigo: #4263eb;
+    --enr-hue-violet: #7048e8;
+    --enr-hue-grape: #ae3ec9;
+    --enr-hue-pink: #d6336c;
+    --enr-hue-red: #e03131;
+    --enr-hue-orange: #e8590c;
+    --enr-hue-yellow: #f08c00;
+    --enr-hue-lime: #66a80f;
+    --enr-hue-cyan: #1098ad;
+    --enr-hue-gray: #868e96;
+  }
+
+  html.dark {
+    --enr-brand-mark-badge: #fff;
+    --enr-accent: #ffc94d;
+    --enr-accent-container: rgb(255 201 77 / 0.14);
+    --enr-on-accent-container: #ffd98a;
+    --enr-primary: #4fd1c5;
+    --enr-on-primary: #062723;
+    --enr-primary-container: rgb(79 209 197 / 0.16);
+    --enr-on-primary-container: #9ff0e6;
+    --enr-secondary: #91a7ff;
+    --enr-on-secondary: #10193a;
+    --enr-secondary-container: rgb(145 167 255 / 0.14);
+    --enr-on-secondary-container: #bac8ff;
+    --enr-secondary-container-edge: rgb(145 167 255 / 0.22);
+    --enr-tertiary: #69db7c;
+    --enr-on-tertiary: #0f2a14;
+    --enr-tertiary-container: rgb(105 219 124 / 0.1);
+    --enr-on-tertiary-container: #8ce99a;
+    --enr-tertiary-container-edge: rgb(105 219 124 / 0.2);
+    --enr-income: #69db7c;
+    --enr-income-container: rgb(105 219 124 / 0.12);
+    --enr-expense: #ff8787;
+    --enr-expense-container: rgb(255 135 135 / 0.12);
+    --enr-pending: #ffc94d;
+    --enr-pending-container: rgb(255 201 77 / 0.12);
+    --enr-error: #ff8787;
+    --enr-on-error: #2a0b0b;
+    --enr-error-container: rgb(255 135 135 / 0.14);
+    --enr-on-error-container: #ffc9c9;
+    --enr-warning-ink: #ffd166;
+    --enr-attention-count-bg: #ffc94d;
+    --enr-on-attention-count: #2a1d00;
+    --enr-success: #69db7c;
+    --enr-on-success: #0f2a14;
+    --enr-success-container: rgb(105 219 124 / 0.1);
+    --enr-on-success-container: #8ce99a;
+    --enr-info: #91a7ff;
+    --enr-on-info: #10193a;
+    --enr-info-container: rgb(145 167 255 / 0.14);
+    --enr-on-info-container: #bac8ff;
+    --enr-canvas: #0d1514;
+    --enr-surface: #16211f;
+    --enr-surface-container-low: #1c2a28;
+    --enr-surface-container: #1c2a28;
+    --enr-surface-container-high: #243533;
+    --enr-surface-variant: #1c2a28;
+    --enr-on-surface: #eef6f4;
+    --enr-on-surface-variant: #a7b8b4;
+    --enr-on-surface-muted: #a7b8b4;
+    --enr-outline: #364a47;
+    --enr-outline-variant: #243533;
+    --enr-field-fill: #16211f;
+    --enr-field-text: #eef6f4;
+    --enr-chrome-tint: rgb(22 33 31 / 0.9);
+    --enr-chrome-edge: rgb(255 255 255 / 0.07);
+    --enr-dialog-bg: #16211f;
+    --enr-feedback-success-ink: #eef6f4;
+    --enr-feedback-error-ink: #eef6f4;
+    --enr-feedback-info-ink: #eef6f4;
+    --enr-glass-shadow: none;
+    --enr-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --enr-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.3);
+    --enr-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+    --enr-shadow-lg: 0 6px 18px rgba(0, 0, 0, 0.35);
+    --enr-shadow-text: 0 2px 8px rgba(0, 0, 0, 0.7);
+    --enr-gradient-highlight: linear-gradient(90deg, #63e6be, #38d9a9 50%, #20c997);
+    --enr-gradient-brand: linear-gradient(90deg, #4fd1c5, #63e6be 55%, #ffd43b);
+    --enr-gradient-hero: linear-gradient(135deg, #0a3d39 0%, #0d4f49 55%, #11625a 100%);
+    --enr-progress-track: rgb(255 255 255 / 0.1);
+    --enr-category-tint: 22%;
+    --enr-category-ink: 45%;
+  }
+}

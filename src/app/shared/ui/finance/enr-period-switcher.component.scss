@@ -1,0 +1,59 @@
+@use '../tokens/semantic' as semantic;
+
+:host {
+  display: block;
+}
+
+.enr-period-switcher {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--enr-space-sm);
+
+  @include semantic.tablet {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+}
+
+.enr-period-switcher__kinds {
+  inline-size: 100%;
+
+  @include semantic.tablet {
+    inline-size: auto;
+  }
+}
+
+.enr-period-switcher__nav {
+  align-items: center;
+  display: flex;
+  gap: var(--enr-space-xs);
+  inline-size: 100%;
+  justify-content: space-between;
+
+  @include semantic.tablet {
+    inline-size: auto;
+  }
+}
+
+.enr-period-switcher__label {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  text-align: center;
+
+  @include semantic.tablet {
+    min-inline-size: 13rem;
+  }
+
+  strong {
+    color: var(--enr-on-surface);
+    font: var(--enr-text-title);
+  }
+
+  span {
+    color: var(--enr-on-surface-variant);
+    font: var(--enr-text-body-sm);
+  }
+}

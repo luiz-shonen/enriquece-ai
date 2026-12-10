@@ -1,0 +1,18 @@
+<span
+  class="enr-badge"
+  [class.enr-badge--default]="variant() === 'default'"
+  [class.enr-badge--primary]="variant() === 'primary'"
+  [class.enr-badge--secondary]="variant() === 'secondary'"
+  [class.enr-badge--success]="variant() === 'success'"
+  [class.enr-badge--warning]="variant() === 'warning'"
+  [class.enr-badge--danger]="variant() === 'danger'"
+  [class.enr-badge--gradient]="gradient()"
+  [class.enr-badge--pill]="pill()"
+  [class.enr-badge--category]="!!hue()"
+  [style.--enr-badge-hue]="hue()"
+>
+  @if (icon(); as badgeIcon) {
+    <enr-icon [name]="badgeIcon" size="sm" />
+  }
+  {{ label() }}
+</span>

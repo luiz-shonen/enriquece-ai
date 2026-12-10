@@ -1,0 +1,21 @@
+<section class="enr-section">
+  <header class="enr-section__header">
+    <div class="enr-section__title-wrap">
+      @if (icon()) {
+        <enr-icon [name]="icon()!" size="md" color="var(--enr-primary)" />
+      }
+      <h2 class="enr-section__title">{{ title() }}</h2>
+      @if (count() !== undefined && count() !== null) {
+        <span class="enr-section__count-badge">{{ count() }}</span>
+      }
+    </div>
+
+    <div class="enr-section__actions">
+      <ng-content select="[enrSectionActions]" />
+    </div>
+  </header>
+
+  <div class="enr-section__content">
+    <ng-content />
+  </div>
+</section>

@@ -1,0 +1,67 @@
+<mat-form-field
+  appearance="outline"
+  class="enr-text-field"
+  [class.enr-text-field--readonly]="readOnly()"
+>
+  <mat-label>{{ label() }}</mat-label>
+  <input
+    matInput
+    [disabled]="disabled() || disabledState"
+    [min]="min()"
+    [max]="max()"
+    [attr.maxlength]="maxLength()"
+    [attr.inputmode]="inputMode()"
+    [placeholder]="placeholder()"
+    [required]="required()"
+    [readonly]="readOnly()"
+    [type]="type() === 'password' && passwordVisible() ? 'text' : type()"
+    [value]="value()"
+    [attr.data-testid]="testId() || null"
+    [matAutocomplete]="suggestionPanel"
+    [matAutocompleteDisabled]="!suggestions().length"
+    (input)="updateValue($event)"
+    (blur)="markTouched()"
+  />
+  @if (prefixIcon(); as prefixIcon) {
+    <mat-icon matPrefix aria-hidden="true">{{ prefixIcon }}</mat-icon>
+  }
+  @if (type() === 'password') {
+    <button
+      mat-icon-button
+      matSuffix
+      type="button"
+      [attr.aria-label]="passwordVisible() ? 'Ocultar senha' : 'Mostrar senha'"
+      [matTooltip]="passwordVisible() ? 'Ocultar senha' : 'Mostrar senha'"
+      (click)="requestPasswordVisibilityToggle()"
+    >
+      <mat-icon aria-hidden="true">{{
+        passwordVisible() ? 'visibility_off' : 'visibility'
+      }}</mat-icon>
+    </button>
+  } @else if (suffixAction()) {
+    <span matSuffix class="enr-text-field__suffix"><ng-content select="[enrFieldSuffix]" /></span>
+  } @else if (suffixIcon(); as suffixIcon) {
+    <mat-icon matSuffix aria-hidden="true">{{ suffixIcon }}</mat-icon>
+  }
+  @if (hint() && !error()) {
+    <mat-hint>{{ hint() }}</mat-hint>
+  }
+  <mat-autocomplete
+    #suggestionPanel="matAutocomplete"
+    class="enr-text-field__suggestions"
+    [displayWith]="suggestionLabel"
+    (optionSelected)="pickSuggestion($event.option.value)"
+  >
+    @for (suggestion of matchingSuggestions(); track suggestion.label + (suggestion.detail ?? '')) {
+      <mat-option [value]="suggestion" data-testid="enr-text-field-suggestion">
+        <span class="enr-text-field__suggestion">{{ suggestion.label }}</span>
+        @if (suggestion.detail) {
+          <span class="enr-text-field__suggestion-detail">{{ suggestion.detail }}</span>
+        }
+      </mat-option>
+    }
+  </mat-autocomplete>
+</mat-form-field>
+@if (error()) {
+  <p class="enr-text-field__error" role="alert">{{ error() }}</p>
+}

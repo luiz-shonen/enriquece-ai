@@ -1,0 +1,33 @@
+:host {
+  display: inline-flex;
+  flex: none;
+}
+
+.enr-date-badge {
+  align-items: center;
+  background: var(--enr-secondary-container);
+  border-radius: var(--enr-radius-sm);
+  color: var(--enr-on-secondary-container);
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  min-inline-size: 52px;
+  padding: var(--enr-space-sm);
+}
+
+.enr-date-badge__month {
+  font: var(--enr-font-weight-bold) var(--enr-font-size-2xs) / var(--enr-line-height-none)
+    var(--enr-font-body);
+  letter-spacing: var(--enr-letter-spacing-wide);
+}
+
+.enr-date-badge__day {
+  color: var(--enr-on-surface);
+  font: var(--enr-font-weight-semibold) var(--enr-font-size-2xl) / var(--enr-line-height-tight)
+    var(--enr-font-display);
+}
+
+// "23–25": an event over several days, one step smaller so the badge stays compact.
+.enr-date-badge__day--span {
+  font-size: var(--enr-font-size-lg);
+}

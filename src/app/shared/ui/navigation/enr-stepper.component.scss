@@ -1,0 +1,162 @@
+@use '../tokens/semantic' as semantic;
+
+:host {
+  display: block;
+  max-width: 100%;
+
+  // Scrolled back to on a step change: clear of the sticky top bar.
+  scroll-margin-top: calc(var(--enr-header-height, 64px) + var(--enr-space-md));
+}
+
+// The phone header ("Etapa 2 de 5", name, bars) replaces the dots below 600px.
+.enr-stepper__phone {
+  display: none;
+  margin-block-end: var(--enr-space-md);
+
+  @include semantic.mobile {
+    display: grid;
+    gap: var(--enr-space-2xs);
+  }
+}
+
+.enr-stepper__count {
+  color: var(--enr-on-surface-variant);
+  font-size: var(--enr-font-size-xs);
+  font-weight: var(--enr-font-weight-semibold);
+  letter-spacing: var(--enr-letter-spacing-wide);
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.enr-stepper__name {
+  color: var(--enr-on-surface);
+  font: var(--enr-font-weight-bold) var(--enr-font-size-lg) / var(--enr-line-height-tight)
+    var(--enr-font-display);
+  margin: 0;
+}
+
+.enr-stepper__bars {
+  display: flex;
+  gap: var(--enr-space-xs);
+  margin-block-start: var(--enr-space-xs);
+}
+
+// A 24px tall tap target with the 6px bar drawn in its middle.
+.enr-stepper__bar {
+  background: none;
+  block-size: 24px;
+  border: 0;
+  cursor: pointer;
+  flex: 1;
+  padding: 0;
+  position: relative;
+
+  &::before {
+    background: var(--enr-outline-variant);
+    block-size: 6px;
+    border-radius: var(--enr-radius-full);
+    content: '';
+    inset-inline: 0;
+    position: absolute;
+    top: 9px;
+  }
+
+  &--done::before {
+    background: var(--enr-primary-container);
+  }
+
+  &--current::before {
+    background: var(--enr-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--enr-primary);
+    outline-offset: 2px;
+  }
+}
+
+.enr-stepper {
+  --mat-stepper-container-color: transparent;
+  --mat-stepper-header-icon-background-color: transparent;
+  --mat-stepper-header-icon-foreground-color: var(--enr-on-surface-variant);
+  --mat-stepper-header-selected-state-icon-background-color: var(--enr-primary);
+  --mat-stepper-header-selected-state-icon-foreground-color: var(--enr-on-primary);
+  --mat-stepper-header-done-state-icon-background-color: var(--enr-primary-container);
+  --mat-stepper-header-done-state-icon-foreground-color: var(--enr-on-primary-container);
+  --mat-stepper-header-edit-state-icon-background-color: var(--enr-primary-container);
+  --mat-stepper-header-edit-state-icon-foreground-color: var(--enr-on-primary-container);
+  --mat-stepper-header-label-text-color: var(--enr-on-surface-variant);
+  --mat-stepper-header-selected-state-label-text-color: var(--enr-on-surface);
+  --mat-stepper-header-selected-state-label-text-weight: var(--enr-font-weight-semibold);
+  --mat-stepper-line-color: var(--enr-outline-variant);
+  --mat-stepper-header-hover-state-layer-color: var(--enr-state-hover);
+  --mat-stepper-header-focus-state-layer-color: var(--enr-state-hover);
+  --mat-stepper-header-hover-state-layer-shape: var(--enr-radius-full);
+  --mat-stepper-header-focus-state-layer-shape: var(--enr-radius-full);
+
+  background: transparent;
+  max-width: 100%;
+  min-width: 0;
+
+  &--compact {
+    --mat-stepper-header-height: var(--enr-touch);
+  }
+
+  // Compact header: dots joined by a line; only the current step shows its name
+  // (Hick, Zeigarnik: what is left is visible without crowding the screen).
+  &--compact ::ng-deep {
+    .mat-horizontal-stepper-header-container {
+      margin-bottom: var(--enr-space-md);
+
+      // On a phone the header above says where the organizer is.
+      @include semantic.mobile {
+        display: none;
+      }
+    }
+
+    // A step without its name is a 48px circle with the dot in the middle, so the
+    // hover and focus layers sit centred on it.
+    .mat-horizontal-stepper-header {
+      border-radius: var(--enr-radius-full);
+      justify-content: center;
+      min-inline-size: var(--enr-touch);
+      padding: 0;
+    }
+
+    .mat-step-header[aria-selected='false'] .mat-step-icon {
+      margin: 0;
+    }
+
+    // The current step shows its name inside the pill: the number keeps the same
+    // clearance from the edge as from the top and bottom, and the text gets room after it.
+    .mat-horizontal-stepper-header[aria-selected='true'] {
+      padding-inline: var(--enr-space-sm) var(--enr-space-md);
+    }
+
+    .mat-step-header[aria-selected='false'] .mat-step-label {
+      display: none;
+    }
+
+    .mat-step-icon {
+      block-size: 28px;
+      inline-size: 28px;
+    }
+
+    .mat-step-icon-state-number:not(.mat-step-icon-selected) {
+      border: 1.5px solid var(--enr-outline);
+    }
+
+    .mat-stepper-horizontal-line {
+      margin: 0 var(--enr-space-xs);
+      min-width: var(--enr-space-sm);
+    }
+
+    // The steps not shown sit beside this one: clipped sideways, or focusing a field scrolled the
+    // whole page left on a phone. Up and down stays open, and a margin keeps the cards' shadows.
+    .mat-horizontal-content-container {
+      overflow-clip-margin: var(--enr-space-md);
+      overflow: clip visible;
+      padding: 0;
+    }
+  }
+}

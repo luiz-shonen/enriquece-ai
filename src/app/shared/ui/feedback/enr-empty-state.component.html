@@ -1,0 +1,14 @@
+<enr-surface variant="card">
+  <article class="enr-empty-state">
+    <div class="enr-empty-state__icon-wrap">
+      <enr-icon [name]="icon()" size="lg" color="var(--enr-primary)" />
+    </div>
+    <h3 class="enr-empty-state__title">{{ title() }}</h3>
+    @if (description()) {
+      <p class="enr-empty-state__description">{{ description() }}</p>
+    }
+    <div class="enr-empty-state__action">
+      <ng-content select="[enrEmptyStateAction]" />
+    </div>
+  </article>
+</enr-surface>

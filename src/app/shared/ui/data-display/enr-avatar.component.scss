@@ -1,0 +1,36 @@
+:host {
+  display: inline-flex;
+}
+
+// An initial on a warm orange disc: one of the app's orange accents.
+.enr-avatar {
+  align-items: center;
+  background: var(--enr-accent-container);
+  block-size: var(--enr-icon-size-xl);
+  border-radius: var(--enr-radius-circle);
+  color: var(--enr-on-accent-container);
+  display: inline-flex;
+  flex: none;
+  font: var(--enr-font-weight-bold) var(--enr-font-size-md) / var(--enr-line-height-none)
+    var(--enr-font-body);
+  inline-size: var(--enr-icon-size-xl);
+  justify-content: center;
+  overflow: hidden;
+
+  &--lg {
+    block-size: var(--enr-space-3xl);
+    font-size: var(--enr-font-size-2xl);
+    inline-size: var(--enr-space-3xl);
+  }
+
+  &--highlighted {
+    background: var(--enr-primary-container);
+    color: var(--enr-on-primary-container);
+  }
+}
+
+.enr-avatar__image {
+  block-size: 100%;
+  inline-size: 100%;
+  object-fit: cover;
+}

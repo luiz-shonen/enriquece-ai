@@ -1,0 +1,14 @@
+@use 'field';
+
+.enr-autocomplete-field {
+  @include field.outlined-tokens;
+
+  display: block;
+  width: 100%;
+}
+
+.enr-autocomplete-field__error {
+  color: var(--enr-error);
+  font-size: var(--enr-font-size-xs);
+  margin: -16px 0 0;
+}

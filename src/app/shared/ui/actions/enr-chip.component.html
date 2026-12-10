@@ -1,0 +1,28 @@
+@if (selectable()) {
+  <mat-chip-option
+    class="enr-chip"
+    [class.enr-chip--default]="variant() === 'default'"
+    [class.enr-chip--primary]="variant() === 'primary'"
+    [class.enr-chip--success]="variant() === 'success'"
+    [class.enr-chip--warning]="variant() === 'warning'"
+    [class.enr-chip--accent]="variant() === 'accent'"
+    [class.enr-chip--gradient]="gradient()"
+    [attr.data-testid]="testId() || null"
+    [disabled]="disabled()"
+    [selected]="selected()"
+    (click)="select()"
+    >{{ label() }}</mat-chip-option
+  >
+} @else {
+  <mat-chip
+    class="enr-chip"
+    [class.enr-chip--default]="variant() === 'default'"
+    [class.enr-chip--primary]="variant() === 'primary'"
+    [class.enr-chip--success]="variant() === 'success'"
+    [class.enr-chip--warning]="variant() === 'warning'"
+    [class.enr-chip--accent]="variant() === 'accent'"
+    [class.enr-chip--gradient]="gradient()"
+    [attr.data-testid]="testId() || null"
+    >{{ label() }}</mat-chip
+  >
+}

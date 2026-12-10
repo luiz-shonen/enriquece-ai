@@ -1,0 +1,13 @@
+<section
+  class="enr-surface"
+  [class]="'enr-surface enr-surface--' + variant()"
+  [class.enr-surface--atmosphere]="atmosphere()"
+  [class.enr-surface--interactive]="interactive()"
+  [class.enr-surface--flush]="flush()"
+  [class.enr-surface--fill]="fill()"
+  [style.--enr-surface-orb-primary]="atmospherePrimary()"
+  [style.--enr-surface-orb-secondary]="atmosphereSecondary()"
+  [attr.data-testid]="testId() || 'enr-surface'"
+>
+  <ng-content />
+</section>

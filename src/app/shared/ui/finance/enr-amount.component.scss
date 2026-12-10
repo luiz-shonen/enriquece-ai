@@ -1,0 +1,31 @@
+:host {
+  display: inline-flex;
+}
+
+.enr-amount {
+  color: var(--enr-on-surface);
+  font: var(--enr-text-amount);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  &--income {
+    color: var(--enr-income);
+  }
+
+  &--expense {
+    color: var(--enr-expense);
+  }
+
+  &--sm {
+    font-size: var(--enr-font-size-sm);
+  }
+
+  &--lg {
+    font: var(--enr-text-amount-lg);
+    letter-spacing: var(--enr-letter-spacing-tight);
+  }
+
+  &--muted {
+    color: var(--enr-on-surface-variant);
+  }
+}

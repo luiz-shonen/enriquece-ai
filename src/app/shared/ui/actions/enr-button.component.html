@@ -1,0 +1,83 @@
+@if (variant() === 'secondary' || variant() === 'attention') {
+  <button
+    mat-stroked-button
+    class="enr-button__control enr-button__control--secondary"
+    [class.enr-button__control--attention]="variant() === 'attention'"
+    [class.enr-button__control--gradient]="gradient()"
+    [class.enr-button__control--full-width]="fullWidth()"
+    [class.enr-button__control--compact]="compact()"
+    [attr.aria-busy]="loading() ? 'true' : null"
+    [attr.data-testid]="testId() || null"
+    [attr.aria-pressed]="ariaPressed()"
+    [attr.aria-expanded]="ariaExpanded()"
+    [matTooltip]="tooltip()"
+    [matTooltipDisabled]="!tooltip()"
+    [disabled]="isDisabled()"
+    [type]="type()"
+    (click)="activate()"
+  >
+    @if (loading()) {
+      <mat-spinner class="enr-button__spinner" diameter="18" aria-label="Carregando" />
+    } @else if (imageSrc(); as imageSrc) {
+      <img class="enr-button__image" [src]="imageSrc" [alt]="imageAlt()" />
+    } @else if (icon(); as icon) {
+      <enr-icon class="enr-button__icon" [name]="icon" size="md" color="currentColor" />
+    }
+    <span class="enr-button__label">{{ label() }}</span>
+  </button>
+} @else if (variant() === 'text' || variant() === 'danger-text') {
+  <button
+    mat-button
+    class="enr-button__control enr-button__control--text"
+    [class.enr-button__control--danger-text]="variant() === 'danger-text'"
+    [class.enr-button__control--gradient]="gradient()"
+    [class.enr-button__control--full-width]="fullWidth()"
+    [class.enr-button__control--compact]="compact()"
+    [attr.aria-busy]="loading() ? 'true' : null"
+    [attr.data-testid]="testId() || null"
+    [attr.aria-pressed]="ariaPressed()"
+    [attr.aria-expanded]="ariaExpanded()"
+    [matTooltip]="tooltip()"
+    [matTooltipDisabled]="!tooltip()"
+    [disabled]="isDisabled()"
+    [type]="type()"
+    (click)="activate()"
+  >
+    @if (loading()) {
+      <mat-spinner class="enr-button__spinner" diameter="18" aria-label="Carregando" />
+    } @else if (imageSrc(); as imageSrc) {
+      <img class="enr-button__image" [src]="imageSrc" [alt]="imageAlt()" />
+    } @else if (icon(); as icon) {
+      <enr-icon class="enr-button__icon" [name]="icon" size="md" color="currentColor" />
+    }
+    <span class="enr-button__label">{{ label() }}</span>
+  </button>
+} @else {
+  <button
+    mat-flat-button
+    class="enr-button__control enr-button__control--primary"
+    [class.enr-button__control--danger]="variant() === 'danger'"
+    [class.enr-button__control--tonal]="variant() === 'tonal'"
+    [class.enr-button__control--gradient]="gradient()"
+    [class.enr-button__control--full-width]="fullWidth()"
+    [class.enr-button__control--compact]="compact()"
+    [attr.aria-busy]="loading() ? 'true' : null"
+    [attr.data-testid]="testId() || null"
+    [attr.aria-pressed]="ariaPressed()"
+    [attr.aria-expanded]="ariaExpanded()"
+    [matTooltip]="tooltip()"
+    [matTooltipDisabled]="!tooltip()"
+    [disabled]="isDisabled()"
+    [type]="type()"
+    (click)="activate()"
+  >
+    @if (loading()) {
+      <mat-spinner class="enr-button__spinner" diameter="18" aria-label="Carregando" />
+    } @else if (imageSrc(); as imageSrc) {
+      <img class="enr-button__image" [src]="imageSrc" [alt]="imageAlt()" />
+    } @else if (icon(); as icon) {
+      <enr-icon class="enr-button__icon" [name]="icon" size="md" color="currentColor" />
+    }
+    <span class="enr-button__label">{{ label() }}</span>
+  </button>
+}

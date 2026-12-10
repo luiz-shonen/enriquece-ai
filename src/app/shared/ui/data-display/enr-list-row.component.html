@@ -1,0 +1,13 @@
+<div class="enr-list-row" [class.enr-list-row--muted]="muted()">
+  <ng-content select="[enrRowLeading]" />
+  <button
+    type="button"
+    class="enr-list-row__button"
+    [attr.data-testid]="testId()"
+    [attr.aria-label]="ariaLabel()"
+    (click)="pressed.emit()"
+  >
+    <span class="enr-list-row__main"><ng-content /></span>
+    <span class="enr-list-row__trailing"><ng-content select="[enrRowTrailing]" /></span>
+  </button>
+</div>

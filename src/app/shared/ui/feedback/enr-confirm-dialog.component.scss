@@ -1,0 +1,41 @@
+// Like the app's cards: a plain surface, the card title, a short message, and the actions on
+// the right in one row, compact, on every screen.
+.enr-confirm-dialog {
+  background: var(--enr-surface);
+  color: var(--enr-on-surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--enr-space-sm);
+  padding: var(--enr-space-lg);
+}
+
+.enr-confirm-dialog__title,
+.enr-confirm-dialog__message {
+  margin: 0;
+}
+
+.enr-confirm-dialog__title {
+  font: var(--enr-text-title);
+}
+
+.enr-confirm-dialog__message {
+  color: var(--enr-on-surface-variant);
+  font: var(--enr-text-body-sm);
+  line-height: var(--enr-line-height-normal);
+}
+
+.enr-confirm-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--enr-space-sm);
+  justify-content: flex-end;
+  margin-top: var(--enr-space-sm);
+}
+
+.enr-confirm-dialog-panel .mat-mdc-dialog-surface {
+  background: transparent;
+  border: 1px solid var(--enr-outline-variant);
+  border-radius: var(--enr-radius-card);
+  box-shadow: var(--enr-shadow-lg);
+  overflow: hidden;
+}

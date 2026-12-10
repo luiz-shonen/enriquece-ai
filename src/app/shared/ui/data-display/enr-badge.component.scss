@@ -1,0 +1,70 @@
+:host {
+  display: inline-flex;
+}
+
+.enr-badge {
+  align-items: center;
+  border-radius: var(--enr-radius-xs);
+  display: inline-flex;
+  font: var(--enr-text-label);
+  gap: var(--enr-space-xs);
+  letter-spacing: var(--enr-letter-spacing-wide);
+  min-height: 22px;
+  padding: var(--enr-space-2xs) var(--enr-space-sm);
+  text-transform: uppercase;
+  transition:
+    background-color var(--enr-motion-base) var(--enr-motion-ease),
+    color var(--enr-motion-base) var(--enr-motion-ease);
+}
+
+.enr-badge--default {
+  background: var(--enr-surface-variant);
+  color: var(--enr-on-surface-variant);
+}
+
+.enr-badge--primary {
+  background: var(--enr-primary);
+  color: var(--enr-on-primary);
+}
+
+.enr-badge--secondary {
+  background: var(--enr-secondary-container);
+  color: var(--enr-on-secondary-container);
+}
+
+.enr-badge--success {
+  background: var(--enr-success-container);
+  color: var(--enr-on-success-container);
+}
+
+.enr-badge--warning {
+  background: color-mix(in srgb, var(--enr-warning) 18%, var(--enr-surface));
+  color: var(--enr-warning-ink);
+}
+
+.enr-badge--danger {
+  background: var(--enr-error-container);
+  color: var(--enr-on-error-container);
+}
+
+// A category in its own colour: a light tint, the text and a thin outline in that hue,
+// mixed with the surface and the text colour so it reads in light and dark.
+.enr-badge--category {
+  background: color-mix(in srgb, var(--enr-badge-hue) var(--enr-category-tint), var(--enr-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--enr-badge-hue) 55%, transparent);
+  color: color-mix(in srgb, var(--enr-badge-hue) var(--enr-category-ink), var(--enr-on-surface));
+}
+
+.enr-badge--gradient {
+  background: var(--enr-gradient-primary);
+  color: var(--enr-on-primary);
+}
+
+.enr-badge--pill {
+  border-radius: var(--enr-radius-full);
+  font-weight: var(--enr-font-weight-bold);
+  letter-spacing: normal;
+  padding-inline: var(--enr-space-sm);
+  text-transform: none;
+  white-space: nowrap;
+}

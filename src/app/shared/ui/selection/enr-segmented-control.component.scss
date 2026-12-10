@@ -1,0 +1,44 @@
+:host {
+  display: block;
+}
+
+// Neutral track, the chosen option lifts onto a surface "chip".
+.enr-segmented-control {
+  --mat-button-toggle-shape: var(--enr-radius-sm);
+  --mat-button-toggle-divider-color: transparent;
+  --mat-button-toggle-background-color: transparent;
+  --mat-button-toggle-text-color: var(--enr-on-surface-variant);
+  --mat-button-toggle-selected-state-background-color: var(--enr-surface);
+  --mat-button-toggle-selected-state-text-color: var(--enr-on-surface);
+  --mat-button-toggle-label-text-weight: var(--enr-font-weight-semibold);
+  --mat-button-toggle-label-text-size: var(--enr-font-size-xs);
+  --mat-button-toggle-height: 52px;
+
+  background: var(--enr-surface-container-low);
+  border: 0;
+  display: grid;
+  gap: var(--enr-space-xs);
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  padding: var(--enr-space-xs);
+  width: 100%;
+}
+
+.enr-segmented-control__option {
+  border: 0;
+  border-radius: var(--enr-radius-sm);
+
+  &.mat-button-toggle-checked {
+    box-shadow: var(--enr-shadow-xs);
+  }
+}
+
+.enr-segmented-control__content {
+  align-items: center;
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--enr-space-2xs);
+  justify-content: center;
+  line-height: var(--enr-line-height-snug);
+  padding: var(--enr-space-xs) 0;
+}

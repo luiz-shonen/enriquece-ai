@@ -1,0 +1,4 @@
+// The wrapper is layout-transparent; the inner enr-button owns sizing.
+:host {
+  display: contents;
+}

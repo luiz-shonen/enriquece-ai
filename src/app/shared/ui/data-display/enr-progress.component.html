@@ -1,0 +1,9 @@
+<mat-progress-bar
+  class="enr-progress"
+  [attr.aria-label]="ariaLabel()"
+  [class.enr-progress--gradient]="gradient()"
+  [class.enr-progress--primary]="variant() === 'primary'"
+  [class.enr-progress--success]="variant() === 'success'"
+  [class.enr-progress--warning]="variant() === 'warning'"
+  [value]="value()"
+/>

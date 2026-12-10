@@ -1,0 +1,29 @@
+<div class="enr-period-switcher" data-testid="period-switcher">
+  <enr-segmented-control
+    class="enr-period-switcher__kinds"
+    ariaLabel="Ver por"
+    [options]="kinds()"
+    [value]="kind()"
+    (valueChange)="kindChange.emit($event)"
+  />
+  <div class="enr-period-switcher__nav">
+    <enr-icon-button
+      icon="chevron_left"
+      ariaLabel="Período anterior"
+      testId="period-previous"
+      (pressed)="step.emit(-1)"
+    />
+    <div class="enr-period-switcher__label" aria-live="polite">
+      <strong data-testid="period-label">{{ label() }}</strong>
+      @if (caption()) {
+        <span>{{ caption() }}</span>
+      }
+    </div>
+    <enr-icon-button
+      icon="chevron_right"
+      ariaLabel="Próximo período"
+      testId="period-next"
+      (pressed)="step.emit(1)"
+    />
+  </div>
+</div>

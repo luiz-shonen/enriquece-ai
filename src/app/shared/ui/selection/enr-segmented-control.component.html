@@ -1,0 +1,22 @@
+<mat-button-toggle-group
+  class="enr-segmented-control"
+  hideSingleSelectionIndicator
+  [attr.aria-label]="ariaLabel()"
+  [value]="value()"
+  (change)="select($event.value)"
+>
+  @for (option of options(); track option.value) {
+    <mat-button-toggle
+      class="enr-segmented-control__option"
+      [value]="option.value"
+      [attr.data-testid]="option.testId || null"
+    >
+      <span class="enr-segmented-control__content">
+        @if (option.icon) {
+          <enr-icon [name]="option.icon" size="md" color="currentColor" />
+        }
+        <span>{{ option.label }}</span>
+      </span>
+    </mat-button-toggle>
+  }
+</mat-button-toggle-group>

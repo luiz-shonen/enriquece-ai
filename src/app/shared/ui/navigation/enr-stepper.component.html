@@ -1,0 +1,51 @@
+<!--
+  Compact on a phone: "Etapa 2 de 5", the step's whole name and one bar per step (tap one to go
+  back to it), instead of numbered dots whose current name had to be cut short.
+-->
+@if (compact()) {
+  <div class="enr-stepper__phone" data-testid="stepper-phone">
+    <p class="enr-stepper__count">Etapa {{ selectedIndex() + 1 }} de {{ steps().length }}</p>
+    <p class="enr-stepper__name" aria-live="polite">{{ currentLabel() }}</p>
+    <div class="enr-stepper__bars">
+      @for (step of steps(); track step.label(); let i = $index) {
+        <button
+          type="button"
+          class="enr-stepper__bar"
+          [class.enr-stepper__bar--done]="i < selectedIndex()"
+          [class.enr-stepper__bar--current]="i === selectedIndex()"
+          [attr.aria-label]="'Etapa ' + (i + 1) + ': ' + step.label()"
+          [attr.aria-current]="i === selectedIndex() ? 'step' : null"
+          (click)="select(i)"
+        ></button>
+      }
+    </div>
+  </div>
+}
+<mat-stepper
+  class="enr-stepper"
+  [class.enr-stepper--compact]="compact()"
+  [attr.aria-label]="ariaLabel()"
+  [linear]="linear()"
+  [orientation]="orientation()"
+  [selectedIndex]="selectedIndex()"
+  (selectionChange)="updateSelection($event.selectedIndex)"
+  (animationDone)="focusFirstField()"
+>
+  <!-- Finished steps show a check, whether or not they can be reopened. -->
+  <ng-template matStepperIcon="edit">
+    <mat-icon fontSet="material-icons-outlined" aria-hidden="true">check</mat-icon>
+  </ng-template>
+  <ng-template matStepperIcon="done">
+    <mat-icon fontSet="material-icons-outlined" aria-hidden="true">check</mat-icon>
+  </ng-template>
+
+  @for (step of steps(); track step.label()) {
+    <mat-step
+      [editable]="!step.disabled()"
+      [label]="step.label()"
+      [stepControl]="step.materialStepControl()"
+    >
+      <ng-container [ngTemplateOutlet]="step.content()" />
+    </mat-step>
+  }
+</mat-stepper>

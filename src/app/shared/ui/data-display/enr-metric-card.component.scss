@@ -1,0 +1,30 @@
+:host {
+  display: block;
+}
+
+.enr-metric-card {
+  display: grid;
+  gap: 8px;
+  min-height: 148px;
+}
+
+.enr-metric-card--gradient {
+  background: transparent;
+}
+
+.enr-metric-card__label,
+.enr-metric-card__description {
+  color: var(--enr-on-surface-variant);
+  margin: 0;
+}
+
+.enr-metric-card__value {
+  color: var(--enr-on-surface);
+  font-size: var(--enr-font-size-3xl);
+  line-height: var(--enr-line-height-none);
+}
+
+.enr-metric-card__trend {
+  color: var(--enr-on-surface-variant);
+  font-weight: var(--enr-font-weight-semibold);
+}

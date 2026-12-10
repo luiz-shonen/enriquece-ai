@@ -1,0 +1,86 @@
+:host {
+  display: block;
+}
+
+// Collapsible summary inside a card: outline only, the count on the right in leaf green.
+.enr-expansion-panel {
+  --mat-expansion-container-background-color: transparent;
+  --mat-expansion-container-shape: var(--enr-radius-sm);
+  --mat-expansion-container-elevation-shadow: none;
+  --mat-expansion-header-collapsed-state-height: var(--enr-touch);
+  --mat-expansion-header-expanded-state-height: var(--enr-touch);
+  --mat-expansion-header-description-color: var(--enr-on-success-container);
+  --mat-expansion-header-indicator-color: var(--enr-on-surface-variant);
+  --mat-expansion-header-hover-state-layer-color: var(--enr-state-hover);
+  --mat-expansion-header-focus-state-layer-color: var(--enr-state-hover);
+
+  border: 1px solid var(--enr-outline-variant);
+  border-radius: var(--enr-radius-sm);
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.enr-expansion-panel__header {
+  padding: 0 var(--enr-space-md);
+}
+
+// Material gives title and summary equal halves; in a narrow drawer the title then ran
+// over the summary. The summary keeps its own width and the title ellipsizes.
+.enr-expansion-panel__title {
+  align-items: center;
+  color: var(--enr-on-surface);
+  display: flex;
+  flex: 1 1 auto;
+  font-size: var(--enr-font-size-sm);
+  font-weight: var(--enr-font-weight-semibold);
+  gap: var(--enr-space-sm);
+  min-inline-size: 0;
+  white-space: nowrap;
+}
+
+.enr-expansion-panel__header--prominent {
+  --mat-expansion-header-collapsed-state-height: calc(var(--enr-touch) + var(--enr-space-sm));
+  --mat-expansion-header-expanded-state-height: calc(var(--enr-touch) + var(--enr-space-sm));
+
+  .enr-expansion-panel__title {
+    font-size: var(--enr-font-size-md);
+  }
+}
+
+.enr-expansion-panel__heading {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.enr-expansion-panel__summary {
+  align-items: center;
+  display: flex;
+  flex: 0 0 auto;
+  font-size: var(--enr-font-size-xs);
+  font-weight: var(--enr-font-weight-semibold);
+  justify-content: flex-end;
+  margin-inline-end: var(--enr-space-md);
+  white-space: nowrap;
+}
+
+.enr-expansion-panel__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--enr-space-md);
+}
+
+.enr-expansion-panel--plain {
+  border: 0;
+  border-radius: 0;
+
+  // A little room on the right: flush against the edge, the panel's clipping cut the
+  // corner of the open/close arrow.
+  .enr-expansion-panel__header {
+    padding: 0 var(--enr-space-xs) 0 0;
+  }
+
+  ::ng-deep .mat-expansion-panel-body {
+    padding: 0 0 var(--enr-space-md);
+  }
+}

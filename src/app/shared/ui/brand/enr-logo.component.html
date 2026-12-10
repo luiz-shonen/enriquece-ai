@@ -1,0 +1,17 @@
+<span
+  class="enr-logo"
+  [class.enr-logo--lg]="size() === 'lg'"
+  [class.enr-logo--still]="!animated()"
+  [class.enr-logo--mark-on-phone]="markOnPhone()"
+>
+  <svg class="enr-logo__mark" viewBox="0 0 26 26" aria-hidden="true" focusable="false">
+    <rect class="enr-logo__sheet" x="2" y="2" width="22" height="22" rx="6" stroke-width="1.6" />
+    <g class="enr-logo__bars">
+      <rect class="enr-logo__bar enr-logo__bar--1" x="6.5" y="15" width="3" height="5" rx="1" />
+      <rect class="enr-logo__bar enr-logo__bar--2" x="11.5" y="12" width="3" height="8" rx="1" />
+      <rect class="enr-logo__bar enr-logo__bar--3" x="16.5" y="9" width="3" height="11" rx="1" />
+    </g>
+    <circle class="enr-logo__coin" cx="18" cy="5.6" r="2.4" />
+  </svg>
+  <span class="enr-logo__text">Enriquece aí</span>
+</span>

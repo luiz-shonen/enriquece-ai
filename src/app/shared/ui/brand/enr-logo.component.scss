@@ -1,0 +1,131 @@
+:host {
+  display: inline-flex;
+}
+
+.enr-logo {
+  align-items: center;
+  color: var(--enr-on-surface);
+  display: inline-flex;
+  font: var(--enr-font-weight-bold) var(--enr-font-size-lg) / var(--enr-line-height-none)
+    var(--enr-font-display);
+  gap: var(--enr-space-sm);
+  letter-spacing: var(--enr-letter-spacing-tight);
+
+  &--lg {
+    flex-direction: column;
+    font-size: var(--enr-font-size-2xl);
+
+    .enr-logo__mark {
+      block-size: var(--enr-space-2xl);
+      inline-size: var(--enr-space-2xl);
+    }
+  }
+}
+
+.enr-logo__mark {
+  block-size: var(--enr-icon-size-lg);
+  flex: none;
+  inline-size: var(--enr-icon-size-lg);
+  overflow: visible;
+}
+
+.enr-logo__sheet {
+  fill: var(--enr-primary-container);
+  stroke: var(--enr-primary);
+}
+
+.enr-logo__bar {
+  fill: var(--enr-primary);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.enr-logo__bar--3 {
+  fill: var(--enr-income);
+}
+
+.enr-logo__coin {
+  fill: var(--enr-warning);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.enr-logo__text {
+  background: var(--enr-gradient-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+
+  // The gradient only paints inside the box, and line-height 1 leaves no room for
+  // descenders. Extra bottom padding gives them room; the margin keeps the layout.
+  margin-block-end: -0.2em;
+  padding-block-end: 0.2em;
+}
+
+// ---- Animation: a 6s loop. The bars grow one after the other, then the coin drops in.
+// Transforms and opacity only, so it stays on the compositor.
+.enr-logo__bar--1 {
+  animation: enr-logo-grow 6s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+}
+
+.enr-logo__bar--2 {
+  animation: enr-logo-grow 6s cubic-bezier(0.25, 1, 0.5, 1) 0.12s infinite;
+}
+
+.enr-logo__bar--3 {
+  animation: enr-logo-grow 6s cubic-bezier(0.25, 1, 0.5, 1) 0.24s infinite;
+}
+
+.enr-logo__coin {
+  animation: enr-logo-coin 6s cubic-bezier(0.175, 0.885, 0.32, 1.275) infinite;
+}
+
+@keyframes enr-logo-grow {
+  0%,
+  4% {
+    transform: scaleY(0.2);
+  }
+
+  18%,
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes enr-logo-coin {
+  0%,
+  16% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.6);
+  }
+
+  28%,
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+// Still mark: no motion when asked for (or when the person prefers it).
+@mixin still() {
+  .enr-logo__bar,
+  .enr-logo__coin {
+    animation: none;
+  }
+}
+
+.enr-logo--still {
+  @include still;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enr-logo {
+    @include still;
+  }
+}
+
+.enr-logo--mark-on-phone .enr-logo__text {
+  @media (width < 600px) {
+    display: none;
+  }
+}

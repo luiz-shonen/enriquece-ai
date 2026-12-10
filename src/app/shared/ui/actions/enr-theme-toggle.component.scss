@@ -1,0 +1,61 @@
+:host {
+  display: inline-flex;
+}
+
+// Two round options in a pill; the thumb sits under the one in use and slides between them.
+.enr-theme-toggle {
+  --enr-theme-toggle-size: 36px;
+
+  background: var(--enr-surface-container);
+  border: 1px solid var(--enr-outline-variant);
+  border-radius: var(--enr-radius-full);
+  display: inline-flex;
+  padding: 2px;
+  position: relative;
+}
+
+.enr-theme-toggle__thumb {
+  background: var(--enr-primary-container);
+  border-radius: var(--enr-radius-full);
+  height: var(--enr-theme-toggle-size);
+  inset-block-start: 2px;
+  inset-inline-start: 2px;
+  position: absolute;
+  transition: transform var(--enr-motion-base) var(--enr-motion-ease-emphasized);
+  width: var(--enr-theme-toggle-size);
+}
+
+.enr-theme-toggle--dark .enr-theme-toggle__thumb {
+  transform: translateX(var(--enr-theme-toggle-size));
+}
+
+.enr-theme-toggle__option {
+  align-items: center;
+  background: none;
+  border: 0;
+  border-radius: var(--enr-radius-full);
+  color: var(--enr-on-surface-variant);
+  cursor: pointer;
+  display: inline-flex;
+  height: var(--enr-theme-toggle-size);
+  justify-content: center;
+  padding: 0;
+  position: relative;
+  transition: color var(--enr-motion-fast) var(--enr-motion-ease);
+  width: var(--enr-theme-toggle-size);
+
+  &[aria-pressed='true'] {
+    color: var(--enr-on-primary-container);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--enr-focus-ring);
+    outline-offset: 1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enr-theme-toggle__thumb {
+    transition: none;
+  }
+}

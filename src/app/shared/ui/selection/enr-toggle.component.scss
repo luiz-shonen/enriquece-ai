@@ -1,0 +1,15 @@
+:host {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+}
+
+.enr-toggle {
+  --mat-switch-selected-track-color: var(--enr-primary);
+  --mat-switch-selected-handle-color: var(--enr-on-primary);
+
+  // Room between the switch and its label, so the text does not touch the track.
+  ::ng-deep .mdc-label {
+    padding-inline-start: var(--enr-space-sm);
+  }
+}

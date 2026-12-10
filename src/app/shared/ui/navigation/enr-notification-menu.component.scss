@@ -1,0 +1,152 @@
+// Not encapsulated: the menu opens in an overlay outside this component. Every rule is scoped
+// by the bell's own class names.
+enr-notification-menu {
+  display: inline-flex;
+}
+
+// The bell, with the count of new ones on its corner.
+.enr-notification-menu {
+  display: inline-flex;
+  position: relative;
+}
+
+.enr-notification-menu__count {
+  align-items: center;
+  background: var(--enr-attention-count-bg);
+  block-size: 18px;
+  border-radius: var(--enr-radius-full);
+  color: var(--enr-on-attention-count);
+  display: inline-flex;
+  font-size: var(--enr-font-size-2xs);
+  font-weight: var(--enr-font-weight-bold);
+  inset-block-start: 2px;
+  inset-inline-end: 0;
+  justify-content: center;
+  line-height: var(--enr-line-height-none);
+  min-inline-size: 18px;
+  padding: 0 var(--enr-space-2xs);
+  pointer-events: none;
+  position: absolute;
+}
+
+.enr-notification-menu__panel.mat-mdc-menu-panel {
+  background: var(--enr-surface);
+  border-radius: var(--enr-radius-md);
+  box-shadow: var(--enr-shadow-lg);
+  max-inline-size: min(340px, calc(100vw - 32px));
+  min-inline-size: 280px;
+  overflow: hidden;
+}
+
+.enr-notification-menu__heading {
+  color: var(--enr-on-surface);
+  font-family: var(--enr-font-display);
+  font-size: var(--enr-font-size-md);
+  font-weight: var(--enr-font-weight-semibold);
+  margin: 0;
+  padding: var(--enr-space-sm) var(--enr-space-md);
+}
+
+.enr-notification-menu__panel .enr-notification-menu__item.mat-mdc-menu-item {
+  align-items: center;
+  color: var(--enr-on-surface);
+  min-block-size: var(--enr-space-2xl);
+  padding-block: var(--enr-space-xs);
+
+  .mat-mdc-menu-item-text {
+    align-items: center;
+    display: flex;
+    gap: var(--enr-space-sm);
+  }
+}
+
+.enr-notification-menu__icon {
+  align-items: center;
+  background: var(--enr-secondary-container);
+  block-size: 32px;
+  border-radius: var(--enr-radius-sm);
+  color: var(--enr-on-secondary-container);
+  display: inline-flex;
+  flex: none;
+  inline-size: 32px;
+  justify-content: center;
+}
+
+.enr-notification-menu__avatar {
+  flex: none;
+}
+
+.enr-notification-menu__text {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.enr-notification-menu__title {
+  font-size: var(--enr-font-size-sm);
+  font-weight: var(--enr-font-weight-semibold);
+}
+
+.enr-notification-menu__body {
+  color: var(--enr-on-surface-variant);
+  font-size: var(--enr-font-size-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.enr-notification-menu__empty {
+  color: var(--enr-on-surface-variant);
+  font-size: var(--enr-font-size-sm);
+  margin: 0;
+  padding: 0 var(--enr-space-md) var(--enr-space-md);
+}
+
+// A new one: a lilac dot before its title.
+.enr-notification-menu__item--unread .enr-notification-menu__title::before {
+  background: var(--enr-primary);
+  block-size: 8px;
+  border-radius: var(--enr-radius-full);
+  content: '';
+  display: inline-block;
+  inline-size: 8px;
+  margin-inline-end: var(--enr-space-xs);
+  vertical-align: middle;
+}
+
+// The history: what was already opened, quieter, under "Anteriores".
+.enr-notification-menu__group {
+  border-top: 1px solid var(--enr-outline-variant);
+  color: var(--enr-on-surface-variant);
+  font-size: var(--enr-font-size-xs);
+  font-weight: var(--enr-font-weight-semibold);
+  letter-spacing: var(--enr-letter-spacing-label);
+  margin: var(--enr-space-xs) 0 0;
+  padding: var(--enr-space-sm) var(--enr-space-md) var(--enr-space-2xs);
+  text-transform: uppercase;
+}
+
+.enr-notification-menu__group--first {
+  border-top: 0;
+  margin-top: 0;
+}
+
+// Read and done with: quieter. An invite waiting for an answer never fades.
+.enr-notification-menu__item:not(
+  .enr-notification-menu__item--unread,
+  .enr-notification-menu__item--pinned
+) {
+  opacity: 0.75;
+}
+
+// "Ativar notificações no celular": apart from the list, under a line.
+.enr-notification-menu__panel .enr-notification-menu__footer.mat-mdc-menu-item {
+  border-top: 1px solid var(--enr-outline-variant);
+  margin-top: var(--enr-space-xs);
+  opacity: 1;
+}
+
+.enr-notification-menu__panel .enr-notification-menu__footer.mat-mdc-menu-item[disabled] {
+  cursor: default;
+  opacity: 1;
+}

@@ -1,0 +1,86 @@
+:host {
+  display: block;
+}
+
+.enr-nav-bar {
+  display: flex;
+}
+
+.enr-nav-bar__link {
+  align-items: center;
+  color: var(--enr-on-surface-variant);
+  display: flex;
+  font-family: var(--enr-font-body);
+  font-weight: var(--enr-font-weight-semibold);
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+  text-decoration: none;
+  transition:
+    background-color var(--enr-motion-fast) var(--enr-motion-ease),
+    color var(--enr-motion-fast) var(--enr-motion-ease);
+
+  &:focus-visible {
+    outline: 2px solid var(--enr-primary);
+    outline-offset: -2px;
+  }
+}
+
+// Phone: three equal destinations, icon in a pill that fills when active.
+.enr-nav-bar--bottom {
+  background: var(--enr-surface);
+  border-top: 1px solid var(--enr-outline-variant);
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  height: var(--enr-bottom-nav-height);
+  padding-bottom: env(safe-area-inset-bottom);
+
+  .enr-nav-bar__link {
+    flex-direction: column;
+    font-size: var(--enr-font-size-xs);
+    gap: var(--enr-space-2xs);
+    min-height: var(--enr-touch);
+  }
+
+  .enr-nav-bar__icon {
+    border-radius: var(--enr-radius-full);
+    display: inline-flex;
+    padding: var(--enr-space-2xs) var(--enr-space-md);
+    transition: background-color var(--enr-motion-fast) var(--enr-motion-ease);
+  }
+
+  .enr-nav-bar__link--active {
+    color: var(--enr-on-surface);
+
+    .enr-nav-bar__icon {
+      background: var(--enr-nav-active-bg);
+      color: var(--enr-nav-active-ink);
+    }
+  }
+}
+
+// Desktop header: segmented pills on a neutral track.
+.enr-nav-bar--header {
+  background: var(--enr-surface-container-low);
+  border-radius: var(--enr-radius-full);
+  gap: var(--enr-space-xs);
+  padding: var(--enr-space-xs);
+
+  .enr-nav-bar__link {
+    border-radius: var(--enr-radius-full);
+    font-size: var(--enr-font-size-sm);
+    min-height: var(--enr-touch-min);
+    padding: 0 var(--enr-space-md);
+
+    &:hover:not(.enr-nav-bar__link--active) {
+      color: var(--enr-on-surface);
+    }
+  }
+
+  .enr-nav-bar__link--active {
+    background: var(--enr-surface);
+    box-shadow: var(--enr-shadow-xs);
+    color: var(--enr-on-primary-container);
+  }
+}

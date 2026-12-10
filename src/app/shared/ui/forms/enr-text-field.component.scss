@@ -1,0 +1,32 @@
+@use 'field';
+
+:host {
+  display: block;
+}
+
+.enr-text-field {
+  @include field.outlined-tokens;
+
+  display: block;
+  width: 100%;
+}
+
+// Read-only: no caret and a "not allowed" pointer, so it is clear the text cannot be typed.
+.enr-text-field--readonly input {
+  caret-color: transparent;
+  cursor: not-allowed;
+  user-select: none;
+}
+
+.enr-text-field__error {
+  color: var(--enr-error);
+  font-size: var(--enr-font-size-xs);
+  margin: -16px 0 0;
+}
+
+// Material sets line-height: 0 on suffixes (meant for icons); a projected button
+// inherited it and wrapped its label under the icon.
+.enr-text-field__suffix {
+  display: inline-flex;
+  line-height: normal;
+}

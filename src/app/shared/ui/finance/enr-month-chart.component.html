@@ -1,0 +1,23 @@
+<figure class="enr-month-chart" [attr.aria-label]="ariaLabel()">
+  <ol class="enr-month-chart__plot">
+    @for (point of points(); track point.label) {
+      <li class="enr-month-chart__month" [attr.aria-label]="point.label + ': ' + point.description">
+        <span class="enr-month-chart__columns" aria-hidden="true">
+          <span
+            class="enr-month-chart__bar enr-month-chart__bar--income"
+            [style.block-size]="height(point.income)"
+          ></span>
+          <span
+            class="enr-month-chart__bar enr-month-chart__bar--expense"
+            [style.block-size]="height(point.expense)"
+          ></span>
+        </span>
+        <span class="enr-month-chart__label" aria-hidden="true">{{ point.label }}</span>
+      </li>
+    }
+  </ol>
+  <figcaption class="enr-month-chart__legend">
+    <span class="enr-month-chart__key enr-month-chart__key--income">Receitas</span>
+    <span class="enr-month-chart__key enr-month-chart__key--expense">Despesas</span>
+  </figcaption>
+</figure>

@@ -1,0 +1,26 @@
+<section
+  class="enr-drawer-panel"
+  aria-labelledby="enr-drawer-panel-title"
+  [attr.data-testid]="testId()"
+>
+  <header class="enr-drawer-panel__header">
+    <div class="enr-drawer-panel__titles">
+      @if (eyebrow()) {
+        <span class="enr-drawer-panel__eyebrow">{{ eyebrow() }}</span>
+      }
+      <h2 id="enr-drawer-panel-title" class="enr-drawer-panel__title">{{ heading() }}</h2>
+    </div>
+    <enr-icon-button
+      icon="close"
+      ariaLabel="Fechar"
+      testId="drawer-close"
+      (pressed)="closed.emit()"
+    />
+  </header>
+  <div class="enr-drawer-panel__body">
+    <ng-content />
+  </div>
+  <footer class="enr-drawer-panel__footer">
+    <ng-content select="[enrDrawerActions]" />
+  </footer>
+</section>

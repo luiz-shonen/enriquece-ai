@@ -1,0 +1,72 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+// One row that scrolls sideways on a phone; the selected chips are lilac with a check.
+.enr-filter-bar {
+  @include mat.chips-overrides(
+    (
+      container-shape-radius: var(--enr-radius-full),
+      container-height: var(--enr-touch),
+      outline-color: var(--enr-outline-variant),
+      label-text-color: var(--enr-on-surface-variant),
+      label-text-font: var(--enr-font-body),
+      label-text-size: var(--enr-font-size-sm),
+      label-text-weight: var(--enr-font-weight-semibold),
+      elevated-container-color: var(--enr-surface),
+      elevated-selected-container-color: var(--enr-primary-container),
+      selected-label-text-color: var(--enr-on-primary-container),
+      with-icon-selected-icon-color: var(--enr-on-primary-container),
+      selected-hover-state-layer-color: var(--enr-primary),
+      hover-state-layer-color: var(--enr-on-surface),
+    )
+  );
+
+  display: block;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  ::ng-deep .mdc-evolution-chip-set__chips {
+    flex-wrap: nowrap;
+    gap: var(--enr-space-sm);
+    margin: 0;
+    width: max-content;
+  }
+
+  ::ng-deep .mat-mdc-chip {
+    margin: 0;
+  }
+}
+
+.enr-filter-bar__option {
+  flex: none;
+}
+
+// A round bubble beside the label: a circle for one digit, a pill for more.
+.enr-filter-bar__count {
+  align-items: center;
+  background: var(--enr-surface-container-high);
+  block-size: 20px;
+  border-radius: var(--enr-radius-full);
+  color: var(--enr-on-surface);
+  display: inline-flex;
+  font-size: var(--enr-font-size-xs);
+  font-weight: var(--enr-font-weight-bold);
+  justify-content: center;
+  line-height: var(--enr-line-height-none);
+  margin-inline-start: var(--enr-space-xs);
+  min-inline-size: 20px;
+  padding: 0 var(--enr-space-xs);
+
+  &--attention {
+    background: var(--enr-attention-count-bg);
+    color: var(--enr-on-attention-count);
+  }
+}

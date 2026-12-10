@@ -1,0 +1,22 @@
+:host {
+  animation: enr-skeleton-pulse 1.5s var(--enr-motion-ease-emphasized) infinite;
+  background-color: var(--enr-surface-container-high);
+  border-radius: var(--enr-radius-xs);
+  display: block;
+  opacity: 0.7;
+}
+
+:host(.enr-skeleton--circle) {
+  border-radius: var(--enr-radius-circle);
+}
+
+@keyframes enr-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+
+  50% {
+    opacity: 0.35;
+  }
+}

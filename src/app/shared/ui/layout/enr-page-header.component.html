@@ -1,0 +1,24 @@
+<header class="enr-page-header">
+  <div class="enr-page-header__content">
+    @if (icon()) {
+      <div class="enr-page-header__icon-wrap">
+        <enr-icon [name]="icon()!" size="lg" color="var(--enr-primary)" />
+      </div>
+    }
+    <div class="enr-page-header__titles">
+      <h1 class="enr-page-header__title" [class.enr-gradient-text]="gradient()">
+        {{ title() }}
+        @if (highlight()) {
+          <span class="enr-page-header__highlight">{{ highlight() }}</span>
+        }
+      </h1>
+      @if (subtitle()) {
+        <p class="enr-page-header__subtitle">{{ subtitle() }}</p>
+      }
+    </div>
+  </div>
+
+  <div class="enr-page-header__actions">
+    <ng-content select="[enrPageHeaderActions]" />
+  </div>
+</header>

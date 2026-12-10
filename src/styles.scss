@@ -1,0 +1,108 @@
+@use '@angular/material' as mat;
+@use './app/shared/ui/tokens/semantic' as semantic;
+@use './app/shared/ui/overlays/enr-overlays' as overlays;
+@use './app/shared/ui/typography/enr-text';
+@include semantic.apply;
+
+// Material reads its system tokens from the semantic layer, so a theme or
+// seasonal swap of --enr-* reaches every Material component without overrides.
+@mixin material-bridge() {
+  --mat-sys-primary: var(--enr-primary);
+  --mat-sys-on-primary: var(--enr-on-primary);
+  --mat-sys-primary-container: var(--enr-primary-container);
+  --mat-sys-on-primary-container: var(--enr-on-primary-container);
+  --mat-sys-secondary: var(--enr-secondary);
+  --mat-sys-on-secondary: var(--enr-on-secondary);
+  --mat-sys-secondary-container: var(--enr-secondary-container);
+  --mat-sys-on-secondary-container: var(--enr-on-secondary-container);
+  --mat-sys-tertiary: var(--enr-tertiary);
+  --mat-sys-on-tertiary: var(--enr-on-tertiary);
+  --mat-sys-tertiary-container: var(--enr-tertiary-container);
+  --mat-sys-on-tertiary-container: var(--enr-on-tertiary-container);
+  --mat-sys-background: var(--enr-surface);
+  --mat-sys-on-background: var(--enr-on-surface);
+  --mat-sys-surface: var(--enr-surface);
+  --mat-sys-on-surface: var(--enr-on-surface);
+  --mat-sys-surface-variant: var(--enr-surface-variant);
+  --mat-sys-on-surface-variant: var(--enr-on-surface-variant);
+  --mat-sys-outline: var(--enr-outline);
+  --mat-sys-outline-variant: var(--enr-outline-variant);
+}
+
+html {
+  height: 100%;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+
+  @include mat.theme(
+    (
+      color: (
+        theme-type: light,
+        primary: mat.$cyan-palette,
+        tertiary: mat.$green-palette,
+      ),
+      typography: (
+        plain-family: (
+          'Plus Jakarta Sans',
+          sans-serif,
+        ),
+        brand-family: (
+          'Sora',
+          sans-serif,
+        ),
+      ),
+      density: 0,
+    )
+  );
+  @include material-bridge;
+  @include overlays.tokens;
+
+  &.dark {
+    color-scheme: dark;
+
+    @include mat.theme(
+      (
+        color: (
+          theme-type: dark,
+          primary: mat.$cyan-palette,
+          tertiary: mat.$green-palette,
+        ),
+        typography: (
+          plain-family: (
+            'Plus Jakarta Sans',
+            sans-serif,
+          ),
+          brand-family: (
+            'Sora',
+            sans-serif,
+          ),
+        ),
+      )
+    );
+    @include material-bridge;
+  }
+}
+
+body {
+  color-scheme: light;
+  background-color: var(--enr-canvas);
+  color: var(--enr-on-surface);
+  font: var(--mat-sys-body-medium);
+  font-family: var(--enr-font-body);
+  margin: 0;
+  height: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+button,
+a,
+.mat-mdc-button-base,
+.mat-mdc-standard-chip {
+  touch-action: manipulation;
+}

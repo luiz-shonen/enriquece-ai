@@ -1,0 +1,27 @@
+@use 'field';
+
+:host {
+  display: block;
+}
+
+.enr-time-field {
+  @include field.outlined-tokens;
+
+  display: block;
+  width: 100%;
+}
+
+.enr-time-field__trigger {
+  color: var(--enr-primary);
+}
+
+.enr-time-field input[type='time'] {
+  align-items: center;
+  height: auto;
+  line-height: normal;
+  padding: var(--enr-space-sm) 0;
+}
+
+.enr-time-field__error {
+  @include field.error-text;
+}

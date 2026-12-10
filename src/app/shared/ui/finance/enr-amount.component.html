@@ -1,0 +1,9 @@
+<span
+  class="enr-amount"
+  [class.enr-amount--income]="resolvedTone() === 'income'"
+  [class.enr-amount--expense]="resolvedTone() === 'expense'"
+  [class.enr-amount--sm]="size() === 'sm'"
+  [class.enr-amount--lg]="size() === 'lg'"
+  [class.enr-amount--muted]="muted()"
+  >{{ text() }}</span
+>

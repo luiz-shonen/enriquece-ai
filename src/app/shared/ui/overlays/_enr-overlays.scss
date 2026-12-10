@@ -1,0 +1,102 @@
+@use '@angular/material' as mat;
+
+// Overlays render inside the CDK container, outside every component host, so
+// their appearance is configured once through Material's token API.
+@mixin tokens() {
+  @include mat.dialog-overrides(
+    (
+      container-color: var(--enr-dialog-bg),
+      container-elevation-shadow: var(--enr-glass-shadow),
+    )
+  );
+  @include mat.menu-overrides(
+    (
+      container-color: var(--enr-surface),
+      container-shape: var(--enr-radius-md),
+      container-elevation-shadow: var(--enr-shadow-overlay),
+    )
+  );
+  @include mat.select-overrides(
+    (
+      panel-background-color: var(--enr-surface),
+      container-elevation-shadow: var(--enr-shadow-overlay),
+    )
+  );
+  @include mat.autocomplete-overrides(
+    (
+      background-color: var(--enr-surface),
+      container-shape: var(--enr-radius-md),
+      container-elevation-shadow: var(--enr-shadow-overlay),
+    )
+  );
+  @include mat.option-overrides(
+    (
+      label-text-color: var(--enr-on-surface),
+      hover-state-layer-color: var(--enr-state-hover),
+      selected-state-layer-color: var(--enr-state-selected),
+      selected-state-label-text-color: var(--enr-primary),
+    )
+  );
+  @include mat.pseudo-checkbox-overrides(
+    (
+      full-selected-icon-color: var(--enr-primary),
+      minimal-selected-checkmark-color: var(--enr-primary),
+    )
+  );
+}
+
+.cdk-overlay-backdrop.cdk-overlay-dark-backdrop {
+  background: var(--enr-scrim);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.mat-mdc-dialog-container .mat-mdc-dialog-surface {
+  backdrop-filter: var(--enr-glass-blur);
+  -webkit-backdrop-filter: var(--enr-glass-blur);
+  border: 0;
+}
+
+.cdk-overlay-pane .mat-mdc-select-panel {
+  border-radius: var(--enr-radius-md);
+}
+
+.cdk-overlay-pane .mat-mdc-menu-panel {
+  overflow: hidden;
+}
+
+// Long option lists scroll inside the panel (Material caps its height); hiding the
+// overflow cut the last options off with no way to reach them.
+.cdk-overlay-pane :is(.mat-mdc-select-panel, .mat-mdc-autocomplete-panel) {
+  overflow: hidden auto;
+}
+
+// enr-text-field suggestions: the name, then a quieter detail (the phone) under it.
+.enr-text-field__suggestions .mat-mdc-option .mdc-list-item__primary-text {
+  display: grid;
+  gap: var(--enr-space-2xs);
+  padding-block: var(--enr-space-xs);
+}
+
+.enr-text-field__suggestion-detail {
+  color: var(--enr-on-surface-variant);
+  font-size: var(--enr-font-size-sm);
+}
+
+.mat-mdc-snack-bar-container.enr-feedback-snackbar,
+.enr-feedback-snackbar .mat-mdc-snack-bar-container {
+  --mat-snack-bar-button-color: currentColor;
+  --mat-snack-bar-container-color: transparent;
+  --mat-snack-bar-supporting-text-color: inherit;
+
+  box-shadow: none;
+  padding: 0;
+
+  .mdc-snackbar__surface,
+  .mat-mdc-snackbar-surface,
+  .mat-mdc-snack-bar-label {
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
+  }
+}

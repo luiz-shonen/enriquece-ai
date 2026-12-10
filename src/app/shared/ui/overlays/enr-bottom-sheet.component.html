@@ -1,0 +1,16 @@
+@if (open()) {
+  <div class="enr-bottom-sheet__scrim" aria-hidden="true" (click)="closed.emit()"></div>
+  <section
+    class="enr-bottom-sheet"
+    [class.enr-bottom-sheet--side]="placement() === 'side'"
+    role="dialog"
+    aria-modal="true"
+    cdkTrapFocus
+    [cdkTrapFocusAutoCapture]="true"
+    [attr.aria-label]="ariaLabel()"
+    [attr.data-testid]="testId() || null"
+  >
+    <span class="enr-bottom-sheet__handle" aria-hidden="true"></span>
+    <ng-content />
+  </section>
+}

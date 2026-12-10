@@ -1,0 +1,66 @@
+@use '../tokens/semantic' as semantic;
+
+:host {
+  display: block;
+
+  + :host {
+    margin-top: 48px;
+  }
+}
+
+.enr-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  @include semantic.tablet {
+    gap: 24px;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 4px;
+  }
+
+  &__title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__title {
+    font-size: var(--enr-font-size-xl);
+    font-weight: var(--enr-font-weight-bold);
+    color: var(--enr-on-surface);
+    margin: 0;
+    letter-spacing: var(--enr-letter-spacing-snug);
+
+    @include semantic.tablet {
+      font-size: var(--enr-font-size-2xl);
+    }
+  }
+
+  &__count-badge {
+    font-size: var(--enr-font-size-xs);
+    font-weight: var(--enr-font-weight-extrabold);
+    color: var(--enr-primary);
+    background: rgba(255, 77, 148, 0.12);
+    padding: 2px 8px;
+    border-radius: 9999px;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+}

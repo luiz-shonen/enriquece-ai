@@ -1,0 +1,75 @@
+<span class="enr-notification-menu" [matMenuTriggerFor]="menu" (menuOpened)="opened.emit()">
+  <enr-icon-button icon="notifications" testId="notifications-btn" [ariaLabel]="label()" />
+  @if (count()) {
+    <span
+      class="enr-notification-menu__count"
+      data-testid="notifications-count"
+      aria-hidden="true"
+      >{{ count() > 9 ? '9+' : count() }}</span
+    >
+  }
+</span>
+
+<mat-menu #menu="matMenu" xPosition="before" class="enr-notification-menu__panel">
+  <p class="enr-notification-menu__heading">Notificações</p>
+  @for (item of items(); track item.key) {
+    @if (item.pinned && $first) {
+      <p class="enr-notification-menu__group enr-notification-menu__group--first">
+        Aguardando resposta
+      </p>
+    } @else if (
+      !item.pinned &&
+      item.unread === false &&
+      ($first || items()[$index - 1].pinned || items()[$index - 1].unread !== false)
+    ) {
+      <p class="enr-notification-menu__group" [class.enr-notification-menu__group--first]="$first">
+        Anteriores
+      </p>
+    }
+    <button
+      mat-menu-item
+      type="button"
+      class="enr-notification-menu__item"
+      data-testid="notification-item"
+      [class.enr-notification-menu__item--unread]="item.unread !== false"
+      [class.enr-notification-menu__item--pinned]="item.pinned"
+      (click)="selected.emit(item)"
+    >
+      @if (item.person; as person) {
+        <enr-avatar
+          class="enr-notification-menu__avatar"
+          [name]="person.name"
+          [photoUrl]="person.photo"
+        />
+      } @else {
+        <span class="enr-notification-menu__icon" aria-hidden="true">
+          <enr-icon [name]="item.icon" size="sm" color="currentColor" />
+        </span>
+      }
+      <span class="enr-notification-menu__text">
+        <span class="enr-notification-menu__title">{{ item.title }}</span>
+        <span class="enr-notification-menu__body">{{ item.body }}</span>
+      </span>
+    </button>
+  } @empty {
+    <p class="enr-notification-menu__empty">Nenhuma notificação por aqui.</p>
+  }
+  @if (footer(); as foot) {
+    <button
+      mat-menu-item
+      type="button"
+      class="enr-notification-menu__item enr-notification-menu__footer"
+      data-testid="notifications-footer"
+      [disabled]="foot.disabled"
+      (click)="footerSelected.emit()"
+    >
+      <span class="enr-notification-menu__icon" aria-hidden="true">
+        <enr-icon [name]="foot.icon" size="sm" color="currentColor" />
+      </span>
+      <span class="enr-notification-menu__text">
+        <span class="enr-notification-menu__title">{{ foot.title }}</span>
+        <span class="enr-notification-menu__body">{{ foot.body }}</span>
+      </span>
+    </button>
+  }
+</mat-menu>

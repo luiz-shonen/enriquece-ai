@@ -1,0 +1,50 @@
+@use '../tokens/semantic' as semantic;
+
+:host {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-inline: auto;
+  padding: 16px 12px 48px;
+
+  @include semantic.tablet {
+    padding: 32px 16px 64px;
+  }
+}
+
+// The width modifiers sit on the host element, so they must be matched with :host().
+:host(.enr-page-layout--narrow) .enr-page-layout__container {
+  max-width: 600px;
+  margin-inline: auto;
+}
+
+:host(.enr-page-layout--default) .enr-page-layout__container {
+  max-width: 960px;
+  margin-inline: auto;
+}
+
+:host(.enr-page-layout--wide) .enr-page-layout__container {
+  max-width: 1200px;
+  margin-inline: auto;
+}
+
+// On a desktop screen the content takes about 70% of the width, so the page does not sit in a
+// thin column; phones and tablets keep the widths above.
+@include semantic.wide {
+  :host(.enr-page-layout--narrow) .enr-page-layout__container {
+    max-width: min(70vw, 1440px);
+  }
+
+  :host(.enr-page-layout--default) .enr-page-layout__container {
+    max-width: min(70vw, 1440px);
+  }
+}
+
+:host(.enr-page-layout--full) .enr-page-layout__container {
+  max-width: 100%;
+}
+
+.enr-page-layout__container {
+  width: 100%;
+  box-sizing: border-box;
+}

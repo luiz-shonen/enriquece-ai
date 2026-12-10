@@ -1,0 +1,33 @@
+:host {
+  display: block;
+}
+
+// Goal-gradient bar: thin rounded track, leaf fill. The gradient variant paints the
+// highlight gradient over Material's indicator, which only accepts a flat colour.
+.enr-progress {
+  --mat-progress-bar-track-height: var(--enr-progress-height);
+  --mat-progress-bar-active-indicator-height: var(--enr-progress-height);
+  --mat-progress-bar-track-shape: var(--enr-radius-full);
+  --mat-progress-bar-track-color: var(--enr-progress-track);
+  --mat-progress-bar-active-indicator-color: var(--enr-success);
+
+  border-radius: var(--enr-radius-full);
+  overflow: hidden;
+
+  &--primary {
+    --mat-progress-bar-track-color: var(--enr-primary-container);
+    --mat-progress-bar-active-indicator-color: var(--enr-primary);
+  }
+
+  &--warning {
+    --mat-progress-bar-track-color: var(--enr-surface-container);
+    --mat-progress-bar-active-indicator-color: var(--enr-warning);
+  }
+
+  &--success.enr-progress--gradient ::ng-deep .mdc-linear-progress__bar-inner {
+    border-top-width: 0;
+    height: 100%;
+    background: var(--enr-gradient-highlight);
+    border-radius: var(--enr-radius-full);
+  }
+}

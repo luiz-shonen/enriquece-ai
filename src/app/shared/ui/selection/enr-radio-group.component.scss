@@ -1,0 +1,30 @@
+:host {
+  display: block;
+}
+
+.enr-radio-group {
+  display: grid;
+  gap: 8px;
+}
+
+.enr-radio-group__label {
+  color: var(--enr-on-surface);
+  font-weight: var(--enr-font-weight-semibold);
+  margin: 0;
+}
+
+.enr-radio-group__empty {
+  color: var(--enr-on-surface-variant);
+  margin: 0;
+}
+
+mat-radio-group {
+  display: grid;
+  gap: 4px;
+}
+
+mat-radio-button {
+  align-items: center;
+  display: inline-flex;
+  min-height: 48px;
+}

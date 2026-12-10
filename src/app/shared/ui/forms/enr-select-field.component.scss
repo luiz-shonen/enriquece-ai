@@ -1,0 +1,22 @@
+@use 'field';
+
+.enr-select-field {
+  @include field.outlined-tokens;
+
+  display: block;
+  width: 100%;
+}
+
+.enr-select-field__error,
+.enr-select-field__empty {
+  font-size: var(--enr-font-size-xs);
+  margin: -16px 0 0;
+}
+
+.enr-select-field__error {
+  color: var(--enr-error);
+}
+
+.enr-select-field__empty {
+  color: var(--enr-on-surface-variant);
+}

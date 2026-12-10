@@ -1,0 +1,43 @@
+:host {
+  display: block;
+}
+
+.enr-card-header {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+}
+
+.enr-card-header__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.enr-card-header__heading {
+  align-items: center;
+  color: var(--enr-on-surface);
+  display: flex;
+  font: var(--enr-text-title);
+  gap: var(--enr-space-sm);
+  margin: 0;
+}
+
+// The count beside the heading, like "Próximos eventos" in Meus eventos.
+.enr-card-header__count {
+  border: 1px solid var(--enr-outline-variant);
+  border-radius: var(--enr-radius-full);
+  color: var(--enr-on-surface-variant);
+  font: var(--enr-font-weight-semibold) var(--enr-font-size-xs) / var(--enr-line-height-none)
+    var(--enr-font-body);
+  padding: var(--enr-space-xs) var(--enr-space-sm);
+}
+
+.enr-card-header__subheading {
+  color: var(--enr-on-surface-variant);
+  font: var(--enr-text-body-sm);
+  margin: var(--enr-space-2xs) 0 0;
+}
+
+.enr-card-header__action:empty {
+  display: none;
+}

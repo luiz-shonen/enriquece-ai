@@ -1,0 +1,22 @@
+<aside
+  class="enr-insight-card"
+  data-testid="insight-card"
+  [class.enr-insight-card--warning]="tone() === 'warning'"
+  [class.enr-insight-card--success]="tone() === 'success'"
+>
+  <p class="enr-insight-card__label">
+    <enr-icon
+      [name]="tone() === 'warning' ? 'warning' : tone() === 'success' ? 'savings' : 'lightbulb'"
+      size="sm"
+      color="currentColor"
+    />
+    {{ label() }}
+  </p>
+  @if (heading()) {
+    <p class="enr-insight-card__heading">{{ heading() }}</p>
+  }
+  <p class="enr-insight-card__message"><ng-content /></p>
+  <div class="enr-insight-card__actions">
+    <ng-content select="[enrInsightAction]" />
+  </div>
+</aside>

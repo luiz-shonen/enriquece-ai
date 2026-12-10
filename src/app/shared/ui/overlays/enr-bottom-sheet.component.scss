@@ -1,0 +1,78 @@
+@use '../tokens/semantic' as semantic;
+
+.enr-bottom-sheet__scrim {
+  background: var(--enr-scrim);
+  inset: 0;
+  position: fixed;
+  z-index: 1000;
+}
+
+.enr-bottom-sheet {
+  animation: enr-sheet-in var(--enr-motion-base) var(--enr-motion-ease-emphasized);
+  background: var(--enr-dialog-bg);
+  border-radius: var(--enr-radius-card) var(--enr-radius-card) 0 0;
+  box-shadow: var(--enr-shadow-overlay);
+  display: flex;
+  flex-direction: column;
+  gap: var(--enr-space-md);
+  inset: auto 0 0;
+  max-block-size: 90dvh;
+  overflow-y: auto;
+  padding: var(--enr-space-sm) var(--enr-space-md)
+    calc(var(--enr-space-md) + env(safe-area-inset-bottom));
+  position: fixed;
+  z-index: 1001;
+
+  @include semantic.tablet {
+    border-radius: var(--enr-radius-card);
+    inline-size: min(440px, calc(100vw - var(--enr-space-xl)));
+    inset: 50% auto auto 50%;
+    padding: var(--enr-space-lg);
+    transform: translate(-50%, -50%);
+  }
+
+  // Editing: a full-height drawer from the right, the page still visible beside it.
+  &--side {
+    @include semantic.tablet {
+      animation-name: enr-drawer-in;
+      block-size: 100dvh;
+      border-radius: var(--enr-radius-card) 0 0 var(--enr-radius-card);
+      inline-size: min(480px, 100vw);
+      inset: 0 0 0 auto;
+      max-block-size: none;
+      transform: none;
+    }
+  }
+}
+
+.enr-bottom-sheet__handle {
+  align-self: center;
+  background: var(--enr-outline);
+  block-size: 4px;
+  border-radius: var(--enr-radius-full);
+  inline-size: 36px;
+
+  @include semantic.tablet {
+    display: none;
+  }
+}
+
+@keyframes enr-sheet-in {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+
+@keyframes enr-drawer-in {
+  from {
+    opacity: 0;
+    translate: 32px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enr-bottom-sheet {
+    animation: none;
+  }
+}

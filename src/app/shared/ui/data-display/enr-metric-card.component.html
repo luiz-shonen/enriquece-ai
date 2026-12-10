@@ -1,0 +1,12 @@
+<enr-surface variant="card" [atmosphere]="atmosphere()">
+  <article class="enr-metric-card" [class.enr-metric-card--gradient]="gradient()">
+    <p class="enr-metric-card__label">{{ label() }}</p>
+    <strong class="enr-metric-card__value">{{ value() }}</strong>
+    @if (trend()) {
+      <span class="enr-metric-card__trend">{{ trend() }}</span>
+    }
+    @if (description()) {
+      <p class="enr-metric-card__description">{{ description() }}</p>
+    }
+  </article>
+</enr-surface>

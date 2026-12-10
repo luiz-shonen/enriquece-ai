@@ -1,0 +1,53 @@
+:host {
+  border-radius: inherit;
+  display: block;
+  overflow: hidden;
+  overflow-x: auto;
+  width: 100%;
+}
+
+.enr-data-table {
+  background: transparent;
+  border-collapse: collapse;
+  width: 100%;
+
+  th.mat-mdc-header-cell {
+    background: transparent;
+    border-bottom: 1px solid var(--enr-outline-variant);
+    color: var(--enr-on-surface-variant);
+    font-family: var(--enr-font-body);
+    font-size: var(--enr-font-size-sm);
+    font-weight: var(--enr-font-weight-bold);
+    padding: var(--enr-space-md, 16px);
+  }
+
+  td.mat-mdc-cell {
+    border-bottom: 1px solid var(--enr-outline-variant);
+    color: var(--enr-on-surface);
+    font-family: var(--enr-font-body);
+    font-size: var(--enr-font-size-sm);
+    padding: var(--enr-space-sm, 12px) var(--enr-space-md, 16px);
+  }
+
+  tr.mat-mdc-row {
+    transition: background-color var(--enr-motion-fast) var(--enr-motion-ease);
+
+    &:hover {
+      background: color-mix(in srgb, var(--enr-primary) 6%, transparent);
+    }
+
+    &:last-child td.mat-mdc-cell {
+      border-bottom: none;
+    }
+  }
+}
+
+.enr-data-table__cell--end {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.enr-data-table tr.mat-mdc-row {
+  cursor: pointer;
+}

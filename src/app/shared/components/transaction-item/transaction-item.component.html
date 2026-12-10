@@ -1,0 +1,67 @@
+<enr-list-row data-testid="transaction-item" testId="transaction-open" (pressed)="opened.emit()">
+  <enr-icon-button
+    enrRowLeading
+    testId="transaction-toggle"
+    [icon]="paid() ? 'check_circle' : 'schedule'"
+    [color]="paid() ? 'var(--enr-income)' : overdue() ? 'var(--enr-expense)' : 'var(--enr-pending)'"
+    [ariaPressed]="paid()"
+    [ariaLabel]="checkLabel()"
+    [tooltip]="paid() ? 'Marcar como pendente' : 'Marcar como pago'"
+    (pressed)="toggle($event)"
+  />
+
+  <span class="transaction-item__main">
+    <span class="transaction-item__title">
+      <span class="transaction-item__description">{{ transaction().description }}</span>
+      @if (has('installment') && installment()) {
+        <span class="transaction-item__installment">{{ installment() }}</span>
+      }
+    </span>
+    <span class="transaction-item__meta">
+      @if (has('status')) {
+        <enr-badge
+          [label]="
+            paid()
+              ? transaction().kind === 'receita'
+                ? 'Recebido'
+                : 'Pago'
+              : overdue()
+                ? 'Vencido'
+                : 'Pendente'
+          "
+          [variant]="paid() ? 'success' : overdue() ? 'danger' : 'warning'"
+          [gradient]="false"
+          [pill]="true"
+        />
+      }
+      @if (has('kind')) {
+        <span class="transaction-item__tag">{{
+          transaction().kind === 'receita' ? 'Receita' : 'Despesa'
+        }}</span>
+      }
+      @if (has('category') && categoryName()) {
+        <enr-badge [label]="categoryName()" [hue]="hue()" [gradient]="false" [pill]="true" />
+      }
+      @if (has('nature')) {
+        <span class="transaction-item__tag">{{
+          transaction().nature === 'fixa' ? 'Fixa' : 'Variável'
+        }}</span>
+      }
+      @if (has('paymentMethod') && paymentLabel()) {
+        <span class="transaction-item__tag">{{ paymentLabel() }}</span>
+      }
+      @if (has('month')) {
+        <span class="transaction-item__tag">{{ monthLabel() }}</span>
+      }
+      @if (has('notes') && transaction().notes) {
+        <span class="transaction-item__notes">{{ transaction().notes }}</span>
+      }
+    </span>
+  </span>
+  <span class="transaction-item__side" enrRowTrailing>
+    <enr-amount [cents]="transaction().amount" [kind]="transaction().kind" [muted]="paid()" />
+    @if (has('dueDate') && dueLabel()) {
+      <span class="transaction-item__due">{{ dueLabel() }}</span>
+    }
+  </span>
+</enr-list-row>

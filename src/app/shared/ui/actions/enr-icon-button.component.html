@@ -1,0 +1,20 @@
+<button
+  mat-icon-button
+  class="enr-icon-button__control"
+  [class.enr-icon-button__control--default]="tone() === 'default'"
+  [class.enr-icon-button__control--danger]="tone() === 'danger'"
+  [class.enr-icon-button__control--primary]="tone() === 'primary'"
+  [class.enr-icon-button__control--chip]="tone() === 'chip'"
+  [class.enr-icon-button__control--gradient]="gradient()"
+  [attr.aria-label]="ariaLabel()"
+  [attr.aria-pressed]="ariaPressed()"
+  [style.color]="color()"
+  [attr.data-testid]="testId() || null"
+  [matTooltip]="tooltipText()"
+  [matTooltipDisabled]="!tooltipText()"
+  [disabled]="isDisabled()"
+  type="button"
+  (click)="activate($event)"
+>
+  <enr-icon [name]="icon()" color="currentColor" />
+</button>

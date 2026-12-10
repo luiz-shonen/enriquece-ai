@@ -1,0 +1,77 @@
+:host {
+  display: inline-flex;
+}
+
+.enr-icon-button__control {
+  --mat-icon-button-icon-size: var(--enr-icon-size-md);
+
+  align-items: center;
+  border-radius: var(--enr-radius-full);
+  display: inline-flex;
+  justify-content: center;
+  min-height: var(--enr-space-2xl);
+  min-width: var(--enr-space-2xl);
+  padding: 0;
+  transition:
+    background-color var(--enr-motion-fast) var(--enr-motion-ease),
+    color var(--enr-motion-fast) var(--enr-motion-ease),
+    transform var(--enr-motion-fast) var(--enr-motion-ease);
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+    pointer-events: auto;
+  }
+
+  &:hover:not(:disabled) {
+    background: var(--enr-state-hover);
+    transform: scale(1.05);
+  }
+
+  // The filter chips' look: surface, fine outline, muted icon, as tall as a chip.
+  &--chip {
+    background: var(--enr-surface);
+    block-size: var(--enr-touch);
+    border: 1px solid var(--enr-outline-variant);
+    color: var(--enr-on-surface-variant);
+    inline-size: var(--enr-touch);
+  }
+
+  &--gradient {
+    background: var(--enr-gradient-primary);
+    color: var(--enr-on-primary);
+
+    &:hover:not(:disabled) {
+      background: var(--enr-gradient-primary);
+      filter: brightness(1.08);
+      transform: scale(1.05);
+    }
+  }
+
+  &--default {
+    color: var(--enr-on-surface-variant);
+
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--enr-on-surface) 8%, transparent);
+      color: var(--enr-on-surface);
+    }
+  }
+
+  &--primary {
+    color: var(--enr-primary);
+
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--enr-primary) 14%, transparent);
+      color: var(--enr-primary);
+    }
+  }
+
+  &--danger {
+    color: var(--enr-error);
+
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--enr-error) 14%, transparent);
+      color: var(--enr-error);
+    }
+  }
+}

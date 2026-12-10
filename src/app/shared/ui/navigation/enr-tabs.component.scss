@@ -1,0 +1,19 @@
+:host {
+  display: block;
+  max-width: 100%;
+}
+
+.enr-tabs {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.enr-tabs--gradient {
+  --mat-tab-header-active-label-text-color: var(--enr-primary);
+  --mat-tab-header-active-ripple-color: var(--enr-primary);
+}
+
+.enr-tabs__content {
+  color: var(--enr-on-surface-variant);
+  margin: 16px 0 0;
+}

@@ -1,0 +1,32 @@
+<div
+  class="enr-split-progress"
+  role="progressbar"
+  aria-valuemin="0"
+  [class.enr-split-progress--md]="size() === 'md'"
+  [class.enr-split-progress--muted]="muted()"
+  [attr.aria-valuemax]="total()"
+  [attr.aria-valuenow]="filled()"
+  [attr.aria-label]="ariaLabel()"
+>
+  @for (bar of bars(); track $index) {
+    <span
+      [class]="'enr-split-progress__segment enr-split-progress__tone--' + bar.tone"
+      [style.inline-size.%]="bar.width"
+    ></span>
+  }
+</div>
+<div class="enr-split-progress__footer">
+  @if (showLegend() && segments().length) {
+    <ul class="enr-split-progress__legend" [class.enr-split-progress--muted]="muted()">
+      @for (segment of segments(); track $index) {
+        <li class="enr-split-progress__chip">
+          <span
+            [class]="'enr-split-progress__dot enr-split-progress__tone--' + ($index % 4)"
+          ></span>
+          {{ segment.label }} <strong>{{ segment.value }}</strong>
+        </li>
+      }
+    </ul>
+  }
+  <ng-content select="[enrSplitAction]" />
+</div>

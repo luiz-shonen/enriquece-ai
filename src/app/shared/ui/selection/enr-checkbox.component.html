@@ -1,0 +1,15 @@
+<mat-checkbox
+  class="enr-checkbox"
+  [attr.aria-label]="ariaLabel()"
+  [attr.data-testid]="testId() || null"
+  [checked]="checked()"
+  [disabled]="disabled()"
+  [indeterminate]="indeterminate()"
+  (change)="updateChecked($event.checked)"
+>
+  @if (label()) {
+    {{ label() }}
+  } @else {
+    <ng-content />
+  }
+</mat-checkbox>

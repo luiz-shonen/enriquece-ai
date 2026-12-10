@@ -1,0 +1,110 @@
+:host {
+  display: block;
+}
+
+.enr-bar-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--enr-space-2xs);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.enr-bar-list__item {
+  background: none;
+  border: 0;
+  border-radius: var(--enr-radius-sm);
+  box-sizing: border-box;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  font: inherit;
+  gap: var(--enr-space-xs);
+  inline-size: 100%;
+  min-block-size: var(--enr-touch);
+  padding: var(--enr-space-sm);
+  text-align: start;
+
+  &--button {
+    cursor: pointer;
+    transition: background-color var(--enr-motion-fast) var(--enr-motion-ease);
+
+    &:hover {
+      background: var(--enr-state-hover);
+    }
+
+    &:focus-visible {
+      box-shadow: var(--enr-focus-ring);
+      outline: none;
+    }
+  }
+}
+
+.enr-bar-list__head {
+  align-items: baseline;
+  display: flex;
+  gap: var(--enr-space-sm);
+  justify-content: space-between;
+}
+
+.enr-bar-list__label {
+  align-items: center;
+  display: flex;
+  gap: var(--enr-space-sm);
+  min-inline-size: 0;
+}
+
+.enr-bar-list__dot {
+  block-size: var(--enr-space-sm);
+  border-radius: var(--enr-radius-circle);
+  flex: none;
+  inline-size: var(--enr-space-sm);
+}
+
+.enr-bar-list__name {
+  color: var(--enr-on-surface);
+  font: var(--enr-text-body-sm);
+  font-weight: var(--enr-font-weight-semibold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.enr-bar-list__value {
+  color: var(--enr-on-surface);
+  flex: none;
+  font: var(--enr-text-body-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--enr-font-weight-bold);
+}
+
+.enr-bar-list__track {
+  background: var(--enr-progress-track);
+  block-size: var(--enr-progress-height);
+  border-radius: var(--enr-radius-full);
+  display: block;
+  position: relative;
+}
+
+.enr-bar-list__fill {
+  block-size: 100%;
+  border-radius: inherit;
+  display: block;
+  transition: inline-size var(--enr-motion-slow) var(--enr-motion-ease-emphasized);
+}
+
+.enr-bar-list__limit {
+  background: var(--enr-on-surface);
+  block-size: calc(100% + var(--enr-space-sm));
+  border-radius: var(--enr-radius-full);
+  inline-size: var(--enr-space-2xs);
+  inset-block-start: calc(var(--enr-space-xs) * -1);
+  position: absolute;
+}
+
+.enr-bar-list__caption {
+  color: var(--enr-on-surface-variant);
+  font: var(--enr-text-body-sm);
+  font-size: var(--enr-font-size-xs);
+}

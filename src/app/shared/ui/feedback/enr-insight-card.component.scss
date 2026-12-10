@@ -1,0 +1,64 @@
+:host {
+  display: block;
+}
+
+.enr-insight-card {
+  background: var(--enr-accent-container);
+  border-radius: var(--enr-radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--enr-space-sm);
+  padding: var(--enr-space-md);
+
+  // Its own warm tint, not a category colour, so the tip keeps its tone when categories change.
+  &--warning {
+    background: var(--enr-pending-container);
+
+    .enr-insight-card__label {
+      color: var(--enr-warning-ink);
+    }
+  }
+
+  &--success {
+    background: var(--enr-income-container);
+
+    .enr-insight-card__label {
+      color: var(--enr-on-success-container);
+    }
+  }
+}
+
+.enr-insight-card__heading {
+  color: var(--enr-on-surface);
+  font: var(--enr-text-title);
+  font-size: var(--enr-font-size-md);
+  margin: 0;
+}
+
+.enr-insight-card__label {
+  align-items: center;
+  color: var(--enr-on-accent-container);
+  display: flex;
+  font: var(--enr-text-label);
+  gap: var(--enr-space-xs);
+  letter-spacing: var(--enr-letter-spacing-wide);
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.enr-insight-card__message {
+  color: var(--enr-on-surface);
+  font-size: var(--enr-font-size-sm);
+  line-height: var(--enr-line-height-normal);
+  margin: 0;
+}
+
+.enr-insight-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--enr-space-sm);
+
+  &:empty {
+    display: none;
+  }
+}

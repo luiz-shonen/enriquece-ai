@@ -1,0 +1,86 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--enr-space-md);
+}
+
+.enr-split-progress {
+  background: var(--enr-progress-track);
+  block-size: var(--enr-progress-height);
+  border-radius: var(--enr-radius-full);
+  display: flex;
+  gap: var(--enr-space-2xs);
+  overflow: hidden;
+
+  &--md {
+    block-size: 10px;
+  }
+
+  &--muted {
+    opacity: 0.6;
+  }
+}
+
+.enr-split-progress__segment {
+  block-size: 100%;
+}
+
+// Four leaf greens, darkest first, so neighbours stay distinguishable.
+.enr-split-progress__tone {
+  &--0 {
+    background: var(--enr-success);
+  }
+
+  &--1 {
+    background: color-mix(in srgb, var(--enr-success) 65%, var(--enr-surface));
+  }
+
+  &--2 {
+    background: color-mix(in srgb, var(--enr-success) 40%, var(--enr-surface));
+  }
+
+  &--3 {
+    background: color-mix(in srgb, var(--enr-success) 80%, var(--enr-on-surface));
+  }
+}
+
+.enr-split-progress__footer {
+  align-items: center;
+  display: flex;
+  gap: var(--enr-space-sm);
+  justify-content: space-between;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.enr-split-progress__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--enr-space-sm);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.enr-split-progress__chip {
+  align-items: center;
+  background: var(--enr-surface-container-low);
+  border-radius: var(--enr-radius-full);
+  color: var(--enr-on-surface-variant);
+  display: inline-flex;
+  font-size: var(--enr-font-size-xs);
+  gap: var(--enr-space-xs);
+  padding: var(--enr-space-xs) var(--enr-space-sm);
+
+  strong {
+    color: var(--enr-on-surface);
+  }
+}
+
+.enr-split-progress__dot {
+  block-size: 8px;
+  border-radius: var(--enr-radius-circle);
+  inline-size: 8px;
+}

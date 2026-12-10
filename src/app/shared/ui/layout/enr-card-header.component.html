@@ -1,0 +1,16 @@
+<header class="enr-card-header">
+  <div class="enr-card-header__text">
+    <h2 class="enr-card-header__heading">
+      {{ heading() }}
+      @if (count() !== null) {
+        <span class="enr-card-header__count" data-testid="card-header-count">{{ count() }}</span>
+      }
+    </h2>
+    @if (subheading(); as subheading) {
+      <p class="enr-card-header__subheading">{{ subheading }}</p>
+    }
+  </div>
+  <div class="enr-card-header__action">
+    <ng-content select="[enrCardHeaderAction]" />
+  </div>
+</header>

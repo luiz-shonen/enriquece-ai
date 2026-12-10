@@ -1,0 +1,11 @@
+@if (day()) {
+  <span class="enr-date-badge" role="img" [attr.aria-label]="label()">
+    <span class="enr-date-badge__month" aria-hidden="true">{{ month() }}</span>
+    <span
+      class="enr-date-badge__day"
+      [class.enr-date-badge__day--span]="isSpan()"
+      aria-hidden="true"
+      >{{ day() }}</span
+    >
+  </span>
+}

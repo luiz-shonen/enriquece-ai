@@ -1,0 +1,49 @@
+<ul class="enr-bar-list" [attr.aria-label]="ariaLabel()">
+  @for (item of items(); track item.id) {
+    <li class="enr-bar-list__row">
+      @if (interactive()) {
+        <button
+          type="button"
+          class="enr-bar-list__item enr-bar-list__item--button"
+          [attr.data-testid]="'bar-' + item.id"
+          (click)="itemActivated.emit(item)"
+        >
+          <ng-container
+            [ngTemplateOutlet]="content"
+            [ngTemplateOutletContext]="{ $implicit: item }"
+          />
+        </button>
+      } @else {
+        <div class="enr-bar-list__item" [attr.data-testid]="'bar-' + item.id">
+          <ng-container
+            [ngTemplateOutlet]="content"
+            [ngTemplateOutletContext]="{ $implicit: item }"
+          />
+        </div>
+      }
+    </li>
+  }
+</ul>
+
+<ng-template #content let-item>
+  <span class="enr-bar-list__head">
+    <span class="enr-bar-list__label">
+      <span class="enr-bar-list__dot" [style.background]="item.color" aria-hidden="true"></span>
+      <span class="enr-bar-list__name">{{ item.label }}</span>
+    </span>
+    <span class="enr-bar-list__value">{{ item.valueLabel }}</span>
+  </span>
+  <span class="enr-bar-list__track" aria-hidden="true">
+    <span
+      class="enr-bar-list__fill"
+      [style.background]="item.color"
+      [style.inline-size]="width(item.value)"
+    ></span>
+    @if (item.limit) {
+      <span class="enr-bar-list__limit" [style.inset-inline-start]="width(item.limit)"></span>
+    }
+  </span>
+  @if (item.caption) {
+    <span class="enr-bar-list__caption">{{ item.caption }}</span>
+  }
+</ng-template>

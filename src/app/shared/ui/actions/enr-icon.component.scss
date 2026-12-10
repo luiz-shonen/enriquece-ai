@@ -1,0 +1,11 @@
+:host {
+  display: inline-flex;
+}
+
+.enr-icon {
+  color: var(--enr-icon-color);
+  font-size: var(--enr-icon-size);
+  height: var(--enr-icon-size);
+  line-height: var(--enr-line-height-none);
+  width: var(--enr-icon-size);
+}

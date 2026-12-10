@@ -1,0 +1,31 @@
+<div
+  class="enr-theme-toggle"
+  role="group"
+  aria-label="Tema"
+  data-testid="theme-toggle"
+  [class.enr-theme-toggle--dark]="dark()"
+>
+  <span class="enr-theme-toggle__thumb" aria-hidden="true"></span>
+  <button
+    type="button"
+    class="enr-theme-toggle__option"
+    aria-label="Tema claro"
+    matTooltip="Tema claro"
+    data-testid="theme-light-btn"
+    [attr.aria-pressed]="!dark()"
+    (click)="choose(false)"
+  >
+    <enr-icon name="light_mode" size="sm" color="currentColor" />
+  </button>
+  <button
+    type="button"
+    class="enr-theme-toggle__option"
+    aria-label="Tema escuro"
+    matTooltip="Tema escuro"
+    data-testid="theme-dark-btn"
+    [attr.aria-pressed]="dark()"
+    (click)="choose(true)"
+  >
+    <enr-icon name="dark_mode" size="sm" color="currentColor" />
+  </button>
+</div>

@@ -1,0 +1,99 @@
+@use '../tokens/semantic' as semantic;
+
+:host {
+  display: block;
+}
+
+:host(.enr-surface-host--fill) {
+  block-size: 100%;
+}
+
+.enr-surface {
+  backdrop-filter: var(--enr-glass-blur, blur(24px));
+  -webkit-backdrop-filter: var(--enr-glass-blur, blur(24px));
+  background:
+    linear-gradient(
+        var(--enr-glass-bg, rgba(255, 255, 255, 0.6)),
+        var(--enr-glass-bg, rgba(255, 255, 255, 0.6))
+      )
+      padding-box,
+    var(--enr-gradient-border) border-box;
+  border: var(--enr-glass-ring-width, 1.5px) solid transparent;
+  border-radius: var(--enr-radius-card);
+  box-shadow: var(--enr-glass-shadow);
+  box-sizing: border-box;
+  padding: var(--enr-space-md);
+  position: relative;
+  transition:
+    transform var(--enr-motion-fast) var(--enr-motion-ease),
+    box-shadow var(--enr-motion-fast) var(--enr-motion-ease);
+
+  &--atmosphere {
+    background:
+      radial-gradient(
+        circle at 92% 12%,
+        color-mix(in srgb, var(--enr-surface-orb-secondary, var(--enr-secondary)) 34%, transparent),
+        transparent 12rem
+      ),
+      radial-gradient(
+        circle at 8% 100%,
+        color-mix(in srgb, var(--enr-surface-orb-primary, var(--enr-primary)) 24%, transparent),
+        transparent 18rem
+      ),
+      linear-gradient(
+          var(--enr-glass-bg, rgba(255, 255, 255, 0.6)),
+          var(--enr-glass-bg, rgba(255, 255, 255, 0.6))
+        )
+        padding-box,
+      var(--enr-gradient-border) border-box;
+  }
+
+  &--hero {
+    border-radius: var(--enr-radius-card);
+    height: 100%;
+    overflow: hidden;
+    padding: 0;
+  }
+
+  &--panel {
+    border-radius: var(--enr-radius-card);
+    padding: 20px 16px;
+
+    @include semantic.tablet {
+      padding: 32px 24px;
+    }
+  }
+
+  &--drawer {
+    border-radius: 20px 0 0 20px;
+    border-right: 0;
+    padding: 24px 16px;
+  }
+
+  &--dialog {
+    border-radius: 28px;
+    padding: 24px;
+  }
+
+  &--interactive {
+    &:hover,
+    &:focus-within {
+      box-shadow: var(--enr-shadow-lg);
+      transform: translateY(-4px);
+    }
+  }
+
+  @include semantic.tablet {
+    padding: 24px 16px;
+  }
+
+  // After the tablet padding so it wins at every width.
+  &--flush {
+    overflow: hidden;
+    padding: 0;
+  }
+}
+
+.enr-surface--fill {
+  block-size: 100%;
+}

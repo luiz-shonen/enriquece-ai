@@ -1,0 +1,81 @@
+:host {
+  display: block;
+}
+
+.transaction-item__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--enr-space-xs);
+  min-inline-size: 0;
+}
+
+.transaction-item__title {
+  align-items: baseline;
+  display: flex;
+  gap: var(--enr-space-xs);
+  min-inline-size: 0;
+}
+
+.transaction-item__description {
+  color: var(--enr-on-surface);
+  font: var(--enr-text-body);
+  font-weight: var(--enr-font-weight-semibold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  :host(.transaction-item--paid) & {
+    color: var(--enr-on-surface-variant);
+  }
+}
+
+.transaction-item__installment {
+  color: var(--enr-on-surface-variant);
+  flex: none;
+  font: var(--enr-text-body-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.transaction-item__meta {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--enr-space-xs);
+}
+
+.transaction-item__tag,
+.transaction-item__notes {
+  color: var(--enr-on-surface-variant);
+  font: var(--enr-text-body-sm);
+  font-size: var(--enr-font-size-xs);
+}
+
+.transaction-item__tag + .transaction-item__tag::before {
+  content: '· ';
+}
+
+.transaction-item__notes {
+  flex-basis: 100%;
+  font-style: italic;
+}
+
+.transaction-item__side {
+  align-items: flex-end;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--enr-space-2xs);
+}
+
+.transaction-item__due {
+  color: var(--enr-on-surface-variant);
+  font: var(--enr-text-body-sm);
+  font-size: var(--enr-font-size-xs);
+  white-space: nowrap;
+
+  :host(.transaction-item--overdue) & {
+    color: var(--enr-expense);
+    font-weight: var(--enr-font-weight-bold);
+  }
+}
