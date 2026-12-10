@@ -1,5 +1,3 @@
-export { FirebaseService } from './firebase.service';
-export { FirestoreGateway } from './firestore.gateway';
 export { AuthService } from './auth.service';
 export { ThemeService } from './theme.service';
 export type { ThemeMode } from './theme.service';
@@ -7,5 +5,6 @@ export { DrawerService } from './drawer.service';
 export { FormDraftService } from './form-draft.service';
 export type { StoredDraft } from './form-draft.service';
 export { NavigationHistoryService } from './navigation-history.service';
-export { FinanceService } from './finance.service';
+export { FinanceService, debtLabel } from './finance.service';
+export type { DebtPlan } from './finance.service';
 export { PeriodService } from './period.service';

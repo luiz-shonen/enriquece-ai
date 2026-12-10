@@ -1,6 +1,6 @@
 /**
  * Error messages that say why something failed, never only "Erro ao …".
- * Firebase errors carry a `code` ("permission-denied", "unavailable"…); each one is said in
+ * Backend errors carry a `code` ("permission-denied", "unavailable"…); each one is said in
  * plain words, and anything else names its code so it can be looked up.
  */
 

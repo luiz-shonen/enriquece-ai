@@ -9,7 +9,7 @@ import { signal, WritableSignal, computed } from '@angular/core';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { AuthService } from '../services';
 import { authGuard } from './auth.guard';
-import { User } from 'firebase/auth';
+import type { AuthUser as User } from '../models';
 
 describe('authGuard', () => {
   let currentUserSignal: WritableSignal<User | null>;

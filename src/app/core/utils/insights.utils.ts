@@ -195,7 +195,20 @@ export function buildInsights(input: InsightInput): Insight[] {
     });
   }
 
-  // 9. Installments ending: room in the budget soon.
+  // 9. Debts taking a big share of what comes in.
+  const debtPayments = inPeriod
+    .filter((t) => t.kind === 'despesa' && t.debtId)
+    .reduce((sum, t) => sum + t.amount, 0);
+  if (summary.income > 0 && debtPayments / summary.income >= 0.3) {
+    insights.push({
+      id: 'debts-share',
+      tone: 'warning',
+      title: `As dívidas levam ${formatPercent(debtPayments / summary.income)} das receitas`,
+      message: `São ${formatMoney(debtPayments)} no período. Acima de 30% aperta o orçamento: priorize quitar as de juros mais altos e evite novas parcelas.`,
+    });
+  }
+
+  // 10. Installments ending: room in the budget soon.
   const ending = inPeriod.filter(
     (t) => t.kind === 'despesa' && t.installment && t.installment.current === t.installment.total,
   );

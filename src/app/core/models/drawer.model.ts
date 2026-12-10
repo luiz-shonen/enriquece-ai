@@ -1,5 +1,6 @@
 import type {
   Category,
+  Debt,
   PaymentMethod,
   RecurringRule,
   Transaction,
@@ -58,11 +59,21 @@ export interface PaymentMethodDrawerRequest extends DrawerRequestBase {
   data: PaymentMethodDrawerData;
 }
 
+export interface DebtDrawerData {
+  readonly debt: Debt | null;
+}
+
+export interface DebtDrawerRequest extends DrawerRequestBase {
+  kind: 'debt';
+  data: DebtDrawerData;
+}
+
 export type AppDrawerRequest =
   | NavigationDrawerRequest
   | TransactionDrawerRequest
   | RecurringDrawerRequest
   | CategoryDrawerRequest
-  | PaymentMethodDrawerRequest;
+  | PaymentMethodDrawerRequest
+  | DebtDrawerRequest;
 
 export type AppDrawerType = AppDrawerRequest['kind'];

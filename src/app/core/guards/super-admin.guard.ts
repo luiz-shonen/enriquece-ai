@@ -12,5 +12,5 @@ export const superAdminGuard: CanActivateFn = async () => {
     return true;
   }
 
-  return router.createUrlTree(['/meus-eventos']);
+  return router.createUrlTree(['/']);
 };

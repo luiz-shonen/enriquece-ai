@@ -115,6 +115,8 @@ export interface Transaction {
   readonly paymentMethodId: string | null;
   /** The fixed entry it came from, when launched by one. */
   readonly recurringId: string | null;
+  /** The debt it pays (an installment or an extra payment), if any. */
+  readonly debtId: string | null;
   readonly installment: Installment | null;
   readonly notes: string;
   readonly createdAt: string;
@@ -139,6 +141,8 @@ export interface RecurringRule {
   readonly installments: number | null;
   readonly categoryId: string | null;
   readonly paymentMethodId: string | null;
+  /** The debt whose installments this rule launches, if any. */
+  readonly debtId: string | null;
   readonly active: boolean;
   readonly notes: string;
   /** Months already launched: a launched entry the person deleted does not come back. */
@@ -192,19 +196,84 @@ export const DEFAULT_WALLET_SETTINGS: WalletSettings = {
   autoLaunchRecurring: true,
 };
 
-/** `wallets/{id}`: one household's money, shared by its members. */
+/** One household's money, shared by its members (`wallets` in Supabase). */
 export interface Wallet {
   readonly id: string;
   readonly name: string;
   readonly ownerId: string;
-  readonly memberIds: readonly string[];
-  readonly settings: WalletSettings;
+  readonly settings: Partial<WalletSettings>;
   readonly createdAt: string;
 }
 
-export type PeriodKind = 'mes' | 'trimestre' | 'semestre' | 'ano';
+export type MemberRole = 'owner' | 'member';
 
-/** A month, quarter, half or year: `index` is the month (0–11), quarter (0–3) or half (0–1). */
+/** Someone who sees and edits the wallet ("Luiz", "Jéssica"). */
+export interface WalletMember {
+  readonly walletId: string;
+  readonly userId: string;
+  readonly role: MemberRole;
+  readonly email: string | null;
+  readonly name: string | null;
+  readonly joinedAt: string;
+}
+
+/** An invite to join a wallet, waiting for that e-mail to sign in and accept. */
+export interface WalletInvite {
+  readonly walletId: string;
+  readonly email: string;
+  readonly invitedBy: string | null;
+  readonly invitedByName: string | null;
+  readonly createdAt: string;
+}
+
+export type DebtStatus = 'ativa' | 'quitada';
+
+/**
+ * Money owed: a loan, a financing, a card installment plan, a friend. With an installment plan
+ * (`installments`) a fixed rule launches each installment; extra payments are entries with
+ * `debtId`. What is left is the total minus everything paid against it.
+ */
+export interface Debt {
+  readonly id: string;
+  readonly creditor: string;
+  readonly description: string;
+  /** What is owed in total, in cents (the sum of the installments when there is a plan). */
+  readonly totalAmount: number;
+  /** Monthly interest in percent (2.5 = 2,5% a.m.), informative; null when unknown. */
+  readonly interestRate: number | null;
+  readonly startMonth: string;
+  readonly status: DebtStatus;
+  readonly categoryId: string | null;
+  readonly paymentMethodId: string | null;
+  readonly notes: string;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export type DebtInput = Omit<Debt, 'id' | 'createdAt' | 'updatedAt'>;
+
+/** How a debt stands today, computed from its entries. */
+export interface DebtProgress {
+  readonly debt: Debt;
+  readonly paid: number;
+  readonly remaining: number;
+  /** 0–100. */
+  readonly percent: number;
+  readonly paidInstallments: number;
+  readonly totalInstallments: number | null;
+  readonly installmentAmount: number | null;
+  /** The month of the last pending installment ("2027-09"), when there is a plan. */
+  readonly lastMonth: string | null;
+  readonly overdueCount: number;
+}
+
+/** `mes`…`ano` are calendar periods; `seis-meses` is six months from `index` (a month). */
+export type PeriodKind = 'mes' | 'trimestre' | 'semestre' | 'ano' | 'seis-meses';
+
+/**
+ * A month, quarter, half or year: `index` is the month (0–11), quarter (0–3) or half (0–1);
+ * for `seis-meses` it is the first month (0–11).
+ */
 export interface Period {
   readonly kind: PeriodKind;
   readonly year: number;

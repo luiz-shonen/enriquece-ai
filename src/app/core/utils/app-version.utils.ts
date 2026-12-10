@@ -1,4 +1,4 @@
-import type { AppVersion } from '../../../environments/firebase-config';
+import type { AppVersion } from '../../../environments/runtime-config';
 
 /**
  * The super admins' footer: "Versão 42 · 3777074 · 25/11 20:30" (deploy time in the viewer's

@@ -40,24 +40,24 @@ describe('superAdminGuard', () => {
     expect(result).toBe(true);
   });
 
-  it('redirects to /meus-eventos when authenticated but not superadmin (isSuperAdmin() is false)', async () => {
+  it('redirects to the Painel when authenticated but not superadmin (isSuperAdmin() is false)', async () => {
     isSuperAdminSignal.set(false);
 
     const result = await TestBed.runInInjectionContext(() => superAdminGuard(mockRoute, mockState));
 
     expect(waitForAuthReadyMock).toHaveBeenCalled();
     expect(result instanceof UrlTree).toBe(true);
-    expect((result as UrlTree).toString()).toBe('/meus-eventos');
+    expect((result as UrlTree).toString()).toBe('/');
   });
 
-  it('redirects to /meus-eventos when unauthenticated (isSuperAdmin() is false)', async () => {
+  it('redirects to the Painel when unauthenticated (isSuperAdmin() is false)', async () => {
     isSuperAdminSignal.set(false);
 
     const result = await TestBed.runInInjectionContext(() => superAdminGuard(mockRoute, mockState));
 
     expect(waitForAuthReadyMock).toHaveBeenCalled();
     expect(result instanceof UrlTree).toBe(true);
-    expect((result as UrlTree).toString()).toBe('/meus-eventos');
+    expect((result as UrlTree).toString()).toBe('/');
   });
 
   it('awaits waitForAuthReady before checking isSuperAdmin', async () => {

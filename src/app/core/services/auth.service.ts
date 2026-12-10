@@ -1,196 +1,137 @@
-import { Injectable, signal, computed, effect, inject } from '@angular/core';
-import {
-  Auth,
-  User,
-  signInWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged,
-  createUserWithEmailAndPassword,
-  GoogleAuthProvider,
-  signInWithPopup,
-  sendEmailVerification,
-} from 'firebase/auth';
-import { FirebaseService } from './firebase.service';
-import { FirestoreGateway } from './firestore.gateway';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import type { Session, User } from '@supabase/supabase-js';
+import type { AuthUser } from '../models';
+import { SupabaseClientService } from '../data/supabase.client';
 import { DEMO_UID } from '../demo/demo-data';
-import { enterDemoMode, installDemoStore, isDemoMode, leaveDemoMode } from '../demo/demo-mode';
+import { enterDemoMode, isDemoMode, leaveDemoMode } from '../demo/demo-mode';
 
-/** The visitor of "Experimentar sem conta": enough of a Firebase user for the app. */
-const DEMO_USER = {
+/** The visitor of "Experimentar sem conta". */
+const DEMO_USER: AuthUser = {
   uid: DEMO_UID,
   email: 'demo@enriquece.ai',
   displayName: 'Visitante',
   photoURL: null,
   isAnonymous: false,
-  emailVerified: true,
-} as unknown as User;
+};
 
+const SUPER_ADMINS = ['luiz.gmr.dev@gmail.com', 'jessica.calm.dev@gmail.com'];
+
+function toAuthUser(user: User | null | undefined): AuthUser | null {
+  if (!user) return null;
+  const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
+  const text = (key: string) => (typeof meta[key] === 'string' ? (meta[key] as string) : null);
+  return {
+    uid: user.id,
+    email: user.email ?? null,
+    displayName: text('full_name') ?? text('name'),
+    photoURL: text('avatar_url') ?? text('picture'),
+    isAnonymous: user.is_anonymous ?? false,
+  };
+}
+
+/** The address Supabase sends people back to (the app's base, e.g. /enriquece-ai/). */
+function appBaseUrl(): string {
+  return new URL('.', document.baseURI).href;
+}
+
+/**
+ * Who is signed in: a Supabase account (Google, e-mail link or password) or the demo.
+ * Entering or leaving the demo reloads the page, so the data layer starts on the right side.
+ */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly auth: Auth = inject(FirebaseService).auth;
-  private readonly gateway = inject(FirestoreGateway);
-  private readonly _currentUser = signal<User | null>(null);
+  private readonly supabase = inject(SupabaseClientService);
+  private readonly _currentUser = signal<AuthUser | null>(null);
   private readonly _loading = signal(true);
-  private readonly _isSuperAdmin = signal(false);
+  private readonly ready: Promise<void>;
 
+  readonly isDemo = signal(isDemoMode()).asReadonly();
   readonly currentUser = this._currentUser.asReadonly();
-  readonly isAdmin = this._isSuperAdmin.asReadonly();
-  readonly isSuperAdmin = this._isSuperAdmin.asReadonly();
   readonly loading = this._loading.asReadonly();
-  private readonly _isDemo = signal(isDemoMode());
-  /** Signed in to the demo: sample data kept in this browser, nothing sent to Firebase. */
-  readonly isDemo = this._isDemo.asReadonly();
   readonly isAuthenticated = computed(() => {
     const user = this._currentUser();
     return user !== null && !user.isAnonymous;
   });
+  readonly isSuperAdmin = computed(() => SUPER_ADMINS.includes(this._currentUser()?.email ?? ''));
+  readonly isAdmin = this.isSuperAdmin;
 
-  /**
-   * The name on the person's profile (`users/{uid}.name`), which they may change at any time;
-   * empty until it loads, or for an account without one.
-   */
-  private readonly _profileName = signal('');
-  /**
-   * The name to show for the signed-in person everywhere (top bar, menu, their answers): the
-   * profile's, then the Google account's, then the e-mail's first part.
-   */
+  /** The name shown for the signed-in person: their account's, else the e-mail's first part. */
   readonly displayName = computed(() => {
     const user = this._currentUser();
     if (!user) return '';
-    return this._profileName() || user.displayName || user.email?.split('@')[0] || '';
-  });
-  private profileNameFor: string | null = null;
-  private readonly loadProfileName = effect(() => {
-    const uid = this._currentUser()?.uid ?? null;
-    if (uid === this.profileNameFor) return;
-    this.profileNameFor = uid;
-    this._profileName.set('');
-    if (!uid) return;
-    this.gateway
-      .getDoc<{ name?: string; displayName?: string }>(`users/${uid}`)
-      .then((profile) => {
-        if (this.profileNameFor !== uid) return;
-        this._profileName.set((profile?.name || profile?.displayName || '').trim());
-      })
-      .catch(() => undefined);
+    return user.displayName || user.email?.split('@')[0] || '';
   });
 
-  /** After the profile is saved with a new name: every screen shows it at once. */
-  setProfileName(name: string): void {
-    this._profileName.set(name.trim());
-  }
-
-  isSuperAdminEmail(email: string | null): boolean {
-    return email === 'luiz.gmr.dev@gmail.com' || email === 'jessica.calm.dev@gmail.com';
+  constructor() {
+    if (this.isDemo()) {
+      this._currentUser.set(DEMO_USER);
+      this._loading.set(false);
+      this.ready = Promise.resolve();
+      return;
+    }
+    const auth = this.supabase.client.auth;
+    this.ready = auth
+      .getSession()
+      .then(({ data }) => this.apply(data.session))
+      .catch(() => this.apply(null));
+    auth.onAuthStateChange((_event, session) => this.apply(session));
   }
 
   async waitForAuthReady(): Promise<void> {
-    if (this._isDemo()) return;
-    await this.auth.authStateReady();
-    if (this.auth.currentUser) {
-      this._currentUser.set(this.auth.currentUser);
-      this._isSuperAdmin.set(this.isSuperAdminEmail(this.auth.currentUser.email));
-    }
-    this._loading.set(false);
-  }
-
-  constructor() {
-    if (this._isDemo()) {
-      this._currentUser.set(DEMO_USER);
-      this._loading.set(false);
-      return;
-    }
-    onAuthStateChanged(this.auth, (user) => {
-      this._isSuperAdmin.set(this.isSuperAdminEmail(user?.email ?? null));
-      this._currentUser.set(user);
-      this._loading.set(false);
-    });
-  }
-
-  async register(email: string, password: string): Promise<void> {
-    const result = await createUserWithEmailAndPassword(this.auth, email, password);
-    await sendEmailVerification(result.user);
-    this._currentUser.set(result.user);
-    this._isSuperAdmin.set(this.isSuperAdminEmail(result.user.email));
-  }
-
-  async login(email: string, password: string): Promise<void> {
-    const result = await signInWithEmailAndPassword(this.auth, email, password);
-    this._currentUser.set(result.user);
-    this._isSuperAdmin.set(this.isSuperAdminEmail(result.user.email));
-  }
-
-  /** "Experimentar sem conta": signs in to the demo household. */
-  startDemo(): void {
-    enterDemoMode();
-    installDemoStore();
-    this._isDemo.set(true);
-    this._currentUser.set(DEMO_USER);
-    this._isSuperAdmin.set(false);
-    this._loading.set(false);
-  }
-
-  async logout(): Promise<void> {
-    if (this._isDemo()) {
-      leaveDemoMode();
-      this._isDemo.set(false);
-      this._currentUser.set(null);
-      return;
-    }
-    await signOut(this.auth);
-    this._currentUser.set(null);
-    this._isSuperAdmin.set(false);
+    await this.ready;
   }
 
   async loginWithGoogle(): Promise<void> {
-    const provider = new GoogleAuthProvider();
-    // Always ask which Google account: after signing out, the next sign-in must let the person
-    // stay with the same account or pick another, not reuse the last one silently.
-    provider.setCustomParameters({ prompt: 'select_account' });
-    const result = await signInWithPopup(this.auth, provider);
-    this._currentUser.set(result.user);
-    this._isSuperAdmin.set(this.isSuperAdminEmail(result.user.email));
-
-    if (result.user.uid) {
-      try {
-        const userRef = `users/${result.user.uid}`;
-        const existing = await this.gateway.getDoc<Record<string, unknown>>(userRef);
-        const now = new Date().toISOString();
-        if (existing) {
-          await this.gateway.updateDoc(userRef, {
-            displayName:
-              (existing['displayName'] as string | undefined) ||
-              (existing['name'] as string | undefined) ||
-              result.user.displayName,
-            name:
-              (existing['name'] as string | undefined) ||
-              (existing['displayName'] as string | undefined) ||
-              result.user.displayName,
-            email: (existing['email'] as string | undefined) || result.user.email,
-            photoURL: (existing['photoURL'] as string | undefined) || result.user.photoURL,
-            updatedAt: now,
-          });
-        } else {
-          await this.gateway.setDoc(userRef, {
-            uid: result.user.uid,
-            displayName: result.user.displayName,
-            name: result.user.displayName,
-            email: result.user.email,
-            photoURL: result.user.photoURL,
-            createdAt: now,
-            updatedAt: now,
-          });
-        }
-      } catch (err) {
-        console.error('Error syncing Google profile to Firestore:', err);
-      }
-    }
+    const { error } = await this.supabase.client.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: appBaseUrl(), queryParams: { prompt: 'select_account' } },
+    });
+    if (error) throw error;
   }
 
-  async sendVerificationEmail(): Promise<void> {
-    const user = this.auth.currentUser;
-    if (user) {
-      await sendEmailVerification(user);
+  /** Sends a sign-in link to the e-mail: no password to remember. */
+  async sendMagicLink(email: string): Promise<void> {
+    const { error } = await this.supabase.client.auth.signInWithOtp({
+      email: email.trim(),
+      options: { emailRedirectTo: appBaseUrl() },
+    });
+    if (error) throw error;
+  }
+
+  async login(email: string, password: string): Promise<void> {
+    const { error } = await this.supabase.client.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+  }
+
+  /** Creates the account; with e-mail confirmation on, it is usable after the link is clicked. */
+  async register(email: string, password: string): Promise<{ needsConfirmation: boolean }> {
+    const { data, error } = await this.supabase.client.auth.signUp({
+      email,
+      password,
+      options: { emailRedirectTo: appBaseUrl() },
+    });
+    if (error) throw error;
+    return { needsConfirmation: !data.session };
+  }
+
+  /** "Experimentar sem conta": reloads into the demo household. */
+  startDemo(): void {
+    enterDemoMode();
+    location.assign(appBaseUrl());
+  }
+
+  async logout(): Promise<void> {
+    if (this.isDemo()) {
+      leaveDemoMode();
+      location.assign(`${appBaseUrl()}login`);
+      return;
     }
+    await this.supabase.client.auth.signOut();
+    this._currentUser.set(null);
+  }
+
+  private apply(session: Session | null): void {
+    this._currentUser.set(toAuthUser(session?.user));
+    this._loading.set(false);
   }
 }

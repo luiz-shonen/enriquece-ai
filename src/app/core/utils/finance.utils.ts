@@ -115,6 +115,7 @@ export function recurringEntry(rule: RecurringRule, month: string): TransactionI
     categoryId: rule.categoryId,
     paymentMethodId: rule.paymentMethodId,
     recurringId: rule.id,
+    debtId: rule.debtId,
     installment:
       occurrence.installment !== null && total !== null
         ? { current: occurrence.installment, total }

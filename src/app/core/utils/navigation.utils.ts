@@ -1,12 +1,18 @@
 /** Top-level destinations that show the primary navigation instead of a back arrow. */
-const PRIMARY_DESTINATIONS: readonly string[] = ['/', '/lancamentos', '/fixas', '/ajustes'];
+const PRIMARY_DESTINATIONS: readonly string[] = [
+  '/',
+  '/lancamentos',
+  '/fixas',
+  '/dividas',
+  '/ajustes',
+];
 
 function pathOf(url: string): string {
   const path = url.split(/[?#]/)[0].replace(/\/+$/, '');
   return path === '' ? '/' : path;
 }
 
-/** True on the screens reachable from the bottom bar (Painel, Lançamentos, Fixas, Ajustes). */
+/** True on the screens reachable from the bottom bar (Painel, Lançamentos, Fixas, Dívidas, Ajustes). */
 export function isPrimaryDestination(url: string): boolean {
   return PRIMARY_DESTINATIONS.includes(pathOf(url));
 }
