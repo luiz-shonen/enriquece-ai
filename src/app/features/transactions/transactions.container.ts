@@ -10,7 +10,6 @@ import {
   viewChild,
 } from '@angular/core';
 import type {
-  PeriodKind,
   Transaction,
   TransactionColumn,
   TransactionGrouping,
@@ -19,7 +18,6 @@ import type {
 import { TRANSACTION_COLUMNS, hueColor } from '../../core/models';
 import { DrawerService, FinanceService, PeriodService } from '../../core/services';
 import {
-  PERIOD_KIND_LABELS,
   currentMonthKey,
   formatDay,
   formatInstallment,
@@ -28,6 +26,7 @@ import {
   isOverdue,
   summarize,
 } from '../../core/utils';
+import { PeriodBarComponent } from '../../shared/components/period-bar/period-bar.component';
 import { TransactionItemComponent } from '../../shared/components/transaction-item/transaction-item.component';
 import {
   EnrAmountComponent,
@@ -39,7 +38,6 @@ import {
   EnrFilterBarComponent,
   EnrIconButtonComponent,
   EnrPageLayoutComponent,
-  EnrPeriodSwitcherComponent,
   EnrSelectFieldComponent,
   EnrSkeletonComponent,
   EnrSurfaceComponent,
@@ -47,7 +45,6 @@ import {
   FeedbackService,
   type EnrDataColumn,
   type EnrFilterOption,
-  type EnrSegmentedOption,
   type EnrSelectOption,
 } from '../../shared/ui';
 import {
@@ -57,10 +54,6 @@ import {
   type TransactionChip,
   type TransactionFilters,
 } from './transactions.filters';
-
-const PERIOD_OPTIONS: readonly EnrSegmentedOption[] = (
-  ['mes', 'trimestre', 'semestre', 'ano'] as const
-).map((kind) => ({ value: kind, label: PERIOD_KIND_LABELS[kind] }));
 
 const GROUPING_OPTIONS: readonly EnrSelectOption[] = [
   { value: 'dueDate', label: 'Dia de vencimento' },
@@ -88,6 +81,7 @@ const CHIPS: readonly TransactionChip[] = [
   selector: 'app-transactions',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PeriodBarComponent,
     TransactionItemComponent,
     EnrAmountComponent,
     EnrBadgeComponent,
@@ -98,7 +92,6 @@ const CHIPS: readonly TransactionChip[] = [
     EnrFilterBarComponent,
     EnrIconButtonComponent,
     EnrPageLayoutComponent,
-    EnrPeriodSwitcherComponent,
     EnrSelectFieldComponent,
     EnrSkeletonComponent,
     EnrSurfaceComponent,
@@ -113,12 +106,12 @@ export class TransactionsContainer {
   private readonly drawer = inject(DrawerService);
   private readonly feedback = inject(FeedbackService);
 
-  /** `?categoria=`, `?tipo=`, `?status=` from the Painel's links. */
+  /** `?categoria=`, `?forma=`, `?tipo=`, `?status=` from the Painel's links. */
   readonly categoria = input<string>();
+  readonly forma = input<string>();
   readonly tipo = input<string>();
   readonly status = input<string>();
 
-  protected readonly periodOptions = PERIOD_OPTIONS;
   protected readonly groupingOptions = GROUPING_OPTIONS;
   protected readonly columnChoices = TRANSACTION_COLUMNS;
   protected readonly ready = this.finance.ready;
@@ -131,6 +124,7 @@ export class TransactionsContainer {
       ...EMPTY_FILTERS,
       chips: chips.length ? chips : ['all'],
       categoryId: this.categoria() ?? '',
+      paymentMethodId: this.forma() ?? '',
     };
   });
   protected readonly showColumns = signal(false);
@@ -207,6 +201,7 @@ export class TransactionsContainer {
 
   protected readonly paymentOptions = computed<EnrSelectOption[]>(() => [
     { value: '', label: 'Todas as formas' },
+    { value: 'none', label: 'Sem forma de pagamento' },
     ...(this.finance.paymentMethods() ?? []).map((m) => ({
       value: m.id,
       label: this.finance.paymentMethodLabel(m.id),
@@ -286,10 +281,6 @@ export class TransactionsContainer {
   });
 
   // ---- Actions ----
-
-  protected changeKind(kind: string): void {
-    this.periods.setKind(kind as PeriodKind);
-  }
 
   protected setChips(values: string[]): void {
     this.filters.update((f) => ({ ...f, chips: values as TransactionChip[] }));

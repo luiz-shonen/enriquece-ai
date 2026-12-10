@@ -1,0 +1,98 @@
+@use '../page';
+@use '../../shared/ui/tokens/semantic' as semantic;
+
+.debts {
+  @include page.page;
+
+  &__header {
+    @include page.header;
+  }
+
+  &__eyebrow {
+    @include page.eyebrow;
+  }
+
+  &__title {
+    @include page.title;
+  }
+
+  &__skeleton {
+    block-size: 16rem;
+    border-radius: var(--enr-radius-card);
+  }
+
+  &__hero {
+    background: var(--enr-surface);
+    border: 1px solid var(--enr-outline-variant);
+    border-radius: var(--enr-radius-card);
+    display: flex;
+    flex-direction: column;
+    gap: var(--enr-space-xs);
+    padding: var(--enr-space-lg) var(--enr-space-md);
+
+    @include semantic.tablet {
+      padding: var(--enr-space-lg) var(--enr-space-xl);
+    }
+  }
+
+  &__hero-label {
+    color: var(--enr-on-surface-variant);
+    font: var(--enr-text-label);
+    letter-spacing: var(--enr-letter-spacing-wide);
+    margin: 0;
+    text-transform: uppercase;
+  }
+
+  &__hero-value {
+    margin: 0;
+  }
+
+  &__hero-caption {
+    color: var(--enr-on-surface-variant);
+    font: var(--enr-text-body-sm);
+    margin: 0;
+  }
+
+  &__list {
+    @include page.row-list;
+  }
+
+  &__main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--enr-space-xs);
+    min-inline-size: 0;
+  }
+
+  &__name {
+    align-items: center;
+    color: var(--enr-on-surface);
+    display: flex;
+    flex-wrap: wrap;
+    font: var(--enr-text-body);
+    font-weight: var(--enr-font-weight-semibold);
+    gap: var(--enr-space-xs);
+  }
+
+  &__description,
+  &__meta {
+    color: var(--enr-on-surface-variant);
+    font: var(--enr-text-body-sm);
+    font-size: var(--enr-font-size-xs);
+  }
+
+  &__side {
+    align-items: flex-end;
+    display: flex;
+    flex-direction: column;
+    gap: var(--enr-space-2xs);
+  }
+
+  &__installment {
+    color: var(--enr-on-surface-variant);
+    font: var(--enr-text-body-sm);
+    font-size: var(--enr-font-size-xs);
+    white-space: nowrap;
+  }
+}

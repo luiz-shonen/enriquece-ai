@@ -24,14 +24,7 @@
       </div>
     </header>
 
-    <enr-period-switcher
-      [kinds]="periodOptions"
-      [kind]="periods.period().kind"
-      [label]="periods.label()"
-      [caption]="periods.isCurrent() ? 'Período atual' : ''"
-      (kindChange)="changeKind($event)"
-      (step)="periods.step($event)"
-    />
+    <app-period-bar />
 
     <!-- The sums of what is listed: they follow the filters. -->
     <dl class="transactions__totals" data-testid="transactions-totals">

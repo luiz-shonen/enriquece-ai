@@ -26,14 +26,7 @@
       </div>
     </header>
 
-    <enr-period-switcher
-      [kinds]="periodOptions"
-      [kind]="periods.period().kind"
-      [label]="periods.label()"
-      [caption]="periods.isCurrent() ? 'Período atual' : ''"
-      (kindChange)="changeKind($event)"
-      (step)="periods.step($event)"
-    />
+    <app-period-bar />
 
     @if (!ready()) {
       <div class="dashboard__loading" aria-busy="true" aria-label="Carregando o painel">
@@ -229,6 +222,37 @@
               }
             </enr-surface>
           </enr-section>
+
+          @if (methodBars().length > 0) {
+            <enr-section title="Por forma de pagamento" icon="credit_card">
+              <enr-surface>
+                <enr-bar-list
+                  ariaLabel="Despesas por forma de pagamento"
+                  [items]="methodBars()"
+                  [interactive]="true"
+                  (itemActivated)="openMethod($event)"
+                />
+              </enr-surface>
+            </enr-section>
+          }
+
+          @if (activeDebts() > 0) {
+            <enr-section title="Dívidas" icon="account_balance" [count]="activeDebts()">
+              <enr-button
+                enrSectionActions
+                label="Ver dívidas"
+                variant="text"
+                [compact]="true"
+                (pressed)="openDebts()"
+              />
+              <enr-surface testId="dashboard-debts">
+                <p class="dashboard__debts">
+                  Falta pagar
+                  <enr-amount [cents]="debtsOwed()" tone="expense" />
+                </p>
+              </enr-surface>
+            </enr-section>
+          }
 
           <enr-section [title]="chartTitle()" icon="bar_chart">
             <enr-surface>

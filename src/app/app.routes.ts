@@ -22,6 +22,11 @@ export const routes: Routes = [
       import('./features/recurring/recurring.container').then((m) => m.RecurringContainer),
   },
   {
+    path: 'dividas',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/debts/debts.container').then((m) => m.DebtsContainer),
+  },
+  {
     path: 'ajustes',
     canActivate: [authGuard],
     loadComponent: () =>

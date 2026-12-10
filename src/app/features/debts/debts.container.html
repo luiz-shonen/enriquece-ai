@@ -1,0 +1,122 @@
+<enr-page-layout>
+  <div class="debts" data-testid="debts-page">
+    <header class="debts__header">
+      <div>
+        <p class="debts__eyebrow">Empréstimos, financiamentos e parcelamentos</p>
+        <h1 class="debts__title">Dívidas</h1>
+      </div>
+      <enr-button
+        label="Nova dívida"
+        icon="add"
+        testId="new-debt"
+        [compact]="true"
+        (pressed)="create()"
+      />
+    </header>
+
+    @if (!ready()) {
+      <enr-skeleton shape="rect" class="debts__skeleton" />
+    } @else {
+      <section class="debts__hero" data-testid="debts-summary" aria-labelledby="owed-label">
+        <p id="owed-label" class="debts__hero-label">Falta pagar, somando tudo</p>
+        <p class="debts__hero-value" data-testid="debts-owed">
+          <enr-amount [cents]="owed()" size="lg" />
+        </p>
+        <p class="debts__hero-caption">
+          Neste mês vão <strong><enr-amount [cents]="thisMonth()" size="sm" /></strong> para dívidas
+          @if (shareLabel()) {
+            ({{ shareLabel() }} das receitas)
+          }
+          @if (freeFrom()) {
+            · livre das parcelas em {{ freeFrom() }}
+          }
+        </p>
+      </section>
+
+      <enr-section title="Ativas" icon="account_balance" [count]="active().length">
+        @if (active().length === 0) {
+          <enr-empty-state
+            icon="savings"
+            title="Nenhuma dívida ativa"
+            description="Cadastre empréstimos, financiamentos e parcelamentos: as parcelas entram sozinhas todo mês e você acompanha quanto falta."
+          />
+        } @else {
+          <enr-surface [flush]="true">
+            <ul class="debts__list">
+              @for (p of active(); track p.debt.id) {
+                <li>
+                  <enr-list-row testId="debt-item" (pressed)="open(p.debt)">
+                    <span class="debts__main">
+                      <span class="debts__name">
+                        {{ p.debt.creditor }}
+                        @if (p.overdueCount > 0) {
+                          <enr-badge
+                            label="Parcela vencida"
+                            variant="danger"
+                            [gradient]="false"
+                            [pill]="true"
+                          />
+                        }
+                      </span>
+                      @if (p.debt.description) {
+                        <span class="debts__description">{{ p.debt.description }}</span>
+                      }
+                      <enr-progress
+                        [value]="p.percent"
+                        variant="success"
+                        [ariaLabel]="p.debt.creditor + ': ' + p.percent + '% pago'"
+                      />
+                      <span class="debts__meta">
+                        {{ p.percent }}% pago · {{ planLabel(p) }}
+                        @if (p.debt.interestRate !== null) {
+                          · juros {{ rateLabel(p.debt.interestRate) }} a.m.
+                        }
+                      </span>
+                    </span>
+                    <span class="debts__side" enrRowTrailing>
+                      <enr-amount [cents]="p.remaining" tone="expense" />
+                      @if (p.installmentAmount) {
+                        <span class="debts__installment">
+                          <enr-amount [cents]="p.installmentAmount" size="sm" />/mês
+                        </span>
+                      }
+                    </span>
+                  </enr-list-row>
+                </li>
+              }
+            </ul>
+          </enr-surface>
+        }
+      </enr-section>
+
+      @if (settled().length > 0) {
+        <enr-button
+          [label]="showSettled() ? 'Esconder quitadas' : 'Ver quitadas (' + settled().length + ')'"
+          [icon]="showSettled() ? 'unfold_less' : 'unfold_more'"
+          variant="text"
+          testId="toggle-settled"
+          (pressed)="showSettled.set(!showSettled())"
+        />
+        @if (showSettled()) {
+          <enr-surface [flush]="true">
+            <ul class="debts__list">
+              @for (p of settled(); track p.debt.id) {
+                <li>
+                  <enr-list-row [muted]="true" (pressed)="open(p.debt)">
+                    <span class="debts__main">
+                      <span class="debts__name">{{ p.debt.creditor }}</span>
+                      <span class="debts__meta"
+                        >Quitada · pago <enr-amount [cents]="p.paid" size="sm"
+                      /></span>
+                    </span>
+                    <enr-icon enrRowTrailing name="done_all" size="sm" color="var(--enr-income)" />
+                  </enr-list-row>
+                </li>
+              }
+            </ul>
+          </enr-surface>
+        }
+      }
+    }
+  </div>
+</enr-page-layout>

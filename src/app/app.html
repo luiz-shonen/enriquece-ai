@@ -34,6 +34,9 @@
         @case ('category') {
           <app-category-drawer [data]="request.data" (closed)="drawerService.close()" />
         }
+        @case ('debt') {
+          <app-debt-drawer [data]="request.data" (closed)="drawerService.close()" />
+        }
         @case ('paymentMethod') {
           <app-payment-method-drawer [data]="request.data" (closed)="drawerService.close()" />
         }

@@ -58,7 +58,10 @@ export function filterTransactions(
       const wanted = filters.categoryId === 'none' ? null : filters.categoryId;
       if (t.categoryId !== wanted) return false;
     }
-    if (filters.paymentMethodId && t.paymentMethodId !== filters.paymentMethodId) return false;
+    if (filters.paymentMethodId) {
+      const wanted = filters.paymentMethodId === 'none' ? null : filters.paymentMethodId;
+      if (t.paymentMethodId !== wanted) return false;
+    }
     if (query) {
       const amount = (t.amount / 100).toFixed(2).replace('.', ',');
       const haystack = plain(`${t.description} ${t.notes} ${amount}`);

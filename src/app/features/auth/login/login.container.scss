@@ -94,6 +94,17 @@
     justify-content: center;
   }
 
+  &__info {
+    align-items: center;
+    background: var(--enr-primary-container);
+    border-radius: var(--enr-radius-sm);
+    color: var(--enr-on-primary-container);
+    display: flex;
+    font: var(--enr-text-body-sm);
+    gap: var(--enr-space-sm);
+    padding: var(--enr-space-sm) var(--enr-space-md);
+  }
+
   &__error {
     align-items: center;
     background: var(--enr-error-container);

@@ -1,4 +1,13 @@
-import { Component, ChangeDetectionStrategy, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+  untracked,
+} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../../core/services';
@@ -17,21 +26,25 @@ function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-/** Firebase puts the code in the message ("Firebase: Error (auth/wrong-password)."). */
+/** Supabase answers in English ("Invalid login credentials"): said here in Portuguese. */
 function authErrorMessage(message: string, fallback: string): string {
-  if (message.includes('wrong-password') || message.includes('invalid-credential')) {
-    return WRONG_CREDENTIALS;
+  const text = message.toLowerCase();
+  if (text.includes('invalid login credentials')) return WRONG_CREDENTIALS;
+  if (text.includes('email not confirmed')) {
+    return 'Confirme seu e-mail pelo link que enviamos antes de entrar.';
   }
-  if (message.includes('weak-password')) return 'A senha deve ter pelo menos 6 caracteres.';
-  if (message.includes('too-many-requests')) {
+  if (text.includes('already registered')) return 'Este e-mail já tem conta. Entre com sua senha.';
+  if (text.includes('password should be at least')) {
+    return 'A senha deve ter pelo menos 6 caracteres.';
+  }
+  if (text.includes('rate limit') || text.includes('too many')) {
     return 'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.';
   }
-  if (message.includes('network-request-failed')) {
-    return 'Sem conexão com o servidor. Verifique sua internet e tente de novo.';
+  if (text.includes('provider is not enabled') || text.includes('unsupported provider')) {
+    return 'O login com Google ainda não foi ativado. Use o link por e-mail por enquanto.';
   }
-  if (message.includes('user-disabled')) return 'Esta conta foi desativada.';
-  if (message.includes('api-key-not-valid') || message.includes('invalid-api-key')) {
-    return 'O app ainda está sem a configuração do Firebase. Use "Experimentar sem conta" por enquanto.';
+  if (text.includes('failed to fetch') || text.includes('network')) {
+    return 'Sem conexão com o servidor. Verifique sua internet e tente de novo.';
   }
   return fallback;
 }
@@ -56,9 +69,20 @@ export class LoginContainer {
   private readonly route = inject(ActivatedRoute);
   private readonly fb = inject(FormBuilder);
 
-  /** `/login?senha` shows the e-mail and password form, for test accounts. */
+  /** `/login?senha` opens on the password form. */
   readonly senha = input<string>();
-  protected readonly emailSignIn = computed(() => this.senha() !== undefined);
+  /** "link": a sign-in link by e-mail (default); "senha": e-mail and password. */
+  protected readonly mode = linkedSignal<'link' | 'senha'>(() =>
+    this.senha() !== undefined ? 'senha' : 'link',
+  );
+  /** The e-mail the link went to: the page then says to check the inbox. */
+  protected readonly linkSentTo = signal('');
+  protected readonly infoMessage = signal('');
+
+  /** Back from the e-mail link or Google, already signed in: straight to the app. */
+  private readonly leaveWhenSignedIn = effect(() => {
+    if (this.authService.isAuthenticated()) void untracked(() => this.redirectAfterAuth());
+  });
 
   protected readonly features = [
     { icon: 'receipt_long', text: 'Receitas e despesas do mês, fáceis de ver no celular' },
@@ -71,38 +95,72 @@ export class LoginContainer {
     email: ['', [requiredText, valueObjectValidator(Email.validate)]],
     password: ['', [Validators.required, Validators.minLength(6)]],
   });
+  protected readonly linkForm = this.fb.nonNullable.group({
+    email: ['', [requiredText, valueObjectValidator(Email.validate)]],
+  });
 
   protected readonly loading = signal(false);
   protected readonly errorMessage = signal('');
   protected readonly hidePassword = signal(true);
 
-  protected async submit(): Promise<void> {
-    if (this.form.invalid) return;
-
+  protected async sendLink(): Promise<void> {
+    if (this.linkForm.invalid) {
+      this.linkForm.markAllAsTouched();
+      return;
+    }
     this.loading.set(true);
     this.errorMessage.set('');
-    const { email, password } = this.form.getRawValue();
+    const { email } = this.linkForm.getRawValue();
+    try {
+      await this.authService.sendMagicLink(email);
+      this.linkSentTo.set(email.trim());
+    } catch (error: unknown) {
+      this.errorMessage.set(
+        authErrorMessage(errorText(error), 'Não deu para enviar o link. Tente de novo.'),
+      );
+    } finally {
+      this.loading.set(false);
+    }
+  }
 
+  protected async submit(): Promise<void> {
+    if (this.form.invalid) return;
+    this.loading.set(true);
+    this.errorMessage.set('');
+    this.infoMessage.set('');
+    const { email, password } = this.form.getRawValue();
     try {
       await this.authService.login(email, password);
       await this.redirectAfterAuth();
-    } catch (authError: unknown) {
-      const msg = errorText(authError);
-      if (msg.includes('user-not-found') || msg.includes('invalid-credential')) {
-        try {
-          await this.authService.register(email, password);
-          await this.redirectAfterAuth();
-        } catch (regError: unknown) {
-          const regMsg = errorText(regError);
-          this.errorMessage.set(
-            regMsg.includes('email-already-in-use')
-              ? WRONG_CREDENTIALS
-              : authErrorMessage(regMsg, 'Erro ao acessar a conta. Tente novamente.'),
-          );
-        }
+    } catch (error: unknown) {
+      this.errorMessage.set(
+        authErrorMessage(errorText(error), 'Erro na autenticação. Tente novamente.'),
+      );
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  protected async createAccount(): Promise<void> {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    this.loading.set(true);
+    this.errorMessage.set('');
+    this.infoMessage.set('');
+    const { email, password } = this.form.getRawValue();
+    try {
+      const { needsConfirmation } = await this.authService.register(email, password);
+      if (needsConfirmation) {
+        this.infoMessage.set('Conta criada! Confirme pelo link que enviamos para ' + email + '.');
       } else {
-        this.errorMessage.set(authErrorMessage(msg, 'Erro na autenticação. Tente novamente.'));
+        await this.redirectAfterAuth();
       }
+    } catch (error: unknown) {
+      this.errorMessage.set(
+        authErrorMessage(errorText(error), 'Não deu para criar a conta. Tente de novo.'),
+      );
     } finally {
       this.loading.set(false);
     }
@@ -112,8 +170,8 @@ export class LoginContainer {
     this.loading.set(true);
     this.errorMessage.set('');
     try {
+      // Leaves for Google and comes back signed in (see leaveWhenSignedIn).
       await this.authService.loginWithGoogle();
-      await this.redirectAfterAuth();
     } catch (error: unknown) {
       this.errorMessage.set(
         authErrorMessage(errorText(error), 'Falha ao entrar com o Google. Tente de novo.'),
@@ -124,9 +182,8 @@ export class LoginContainer {
   }
 
   /** Sample data in this browser only: to try the app before having an account. */
-  protected async tryDemo(): Promise<void> {
+  protected tryDemo(): void {
     this.authService.startDemo();
-    await this.router.navigate(['/']);
   }
 
   /** Back to the page that sent the person here, or to the Painel. Only app paths. */

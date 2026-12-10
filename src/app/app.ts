@@ -12,7 +12,7 @@ import {
   NavigationHistoryService,
 } from './core/services';
 import { formatAppVersion, resolveBackRoute, showsBottomNav } from './core/utils';
-import { appVersion } from '../environments/firebase-config';
+import { appVersion } from '../environments/runtime-config';
 import { NavigationDrawerComponent } from './shared/ui/drawer/navigation-drawer.component';
 import { EnrIconComponent } from './shared/ui/actions/enr-icon.component';
 import { EnrIconButtonComponent } from './shared/ui/actions/enr-icon-button.component';
@@ -27,6 +27,7 @@ import {
 import { TransactionDrawerComponent } from './features/transactions/components/transaction-drawer/transaction-drawer.component';
 import { RecurringDrawerComponent } from './features/recurring/components/recurring-drawer/recurring-drawer.component';
 import { CategoryDrawerComponent } from './features/settings/components/category-drawer/category-drawer.component';
+import { DebtDrawerComponent } from './features/debts/components/debt-drawer/debt-drawer.component';
 import { PaymentMethodDrawerComponent } from './features/settings/components/payment-method-drawer/payment-method-drawer.component';
 
 const DASHBOARD_ITEM: EnrNavBarItem = {
@@ -47,6 +48,12 @@ const RECURRING_ITEM: EnrNavBarItem = {
   label: 'Fixas',
   icon: 'event_repeat',
   testId: 'nav-recurring',
+};
+const DEBTS_ITEM: EnrNavBarItem = {
+  route: '/dividas',
+  label: 'Dívidas',
+  icon: 'account_balance',
+  testId: 'nav-debts',
 };
 const SETTINGS_ITEM: EnrNavBarItem = {
   route: '/ajustes',
@@ -76,6 +83,7 @@ const SETTINGS_ITEM: EnrNavBarItem = {
     RecurringDrawerComponent,
     CategoryDrawerComponent,
     PaymentMethodDrawerComponent,
+    DebtDrawerComponent,
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -98,6 +106,7 @@ export class App {
     DASHBOARD_ITEM,
     TRANSACTIONS_ITEM,
     RECURRING_ITEM,
+    DEBTS_ITEM,
     SETTINGS_ITEM,
   ];
 

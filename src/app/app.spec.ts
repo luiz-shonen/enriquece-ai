@@ -4,7 +4,6 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { signal } from '@angular/core';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { App } from './app';
-import { FirebaseService } from './core/services/firebase.service';
 import { AuthService } from './core/services';
 
 describe('App', () => {
@@ -14,10 +13,6 @@ describe('App', () => {
       providers: [
         provideRouter([]),
         provideNoopAnimations(),
-        {
-          provide: FirebaseService,
-          useValue: { firestore: {}, auth: {} },
-        },
         {
           provide: AuthService,
           useValue: {
@@ -39,7 +34,7 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('shows the four destinations in the header and the avatar opens Ajustes', () => {
+  it('shows the destinations in the header and the avatar opens Ajustes', () => {
     Object.assign(TestBed.inject(AuthService), {
       currentUser: signal({ uid: 'user-1', email: 'user@test.com', isAnonymous: false }),
       isSuperAdmin: signal(false),
@@ -87,7 +82,7 @@ describe('App', () => {
     delete (globalThis as { __enriqueceAiRuntimeConfig?: unknown }).__enriqueceAiRuntimeConfig;
   });
 
-  it('shows the bottom bar with the four destinations on the Painel', () => {
+  it('shows the bottom bar with the five destinations on the Painel', () => {
     Object.assign(TestBed.inject(AuthService), {
       currentUser: signal({ uid: 'user-1', email: 'user@test.com', isAnonymous: false }),
       isSuperAdmin: signal(false),
@@ -101,7 +96,7 @@ describe('App', () => {
     const labels = links.map((link) =>
       link.querySelector('.enr-nav-bar__label')?.textContent?.trim(),
     );
-    expect(labels).toEqual(['Painel', 'Lançamentos', 'Fixas', 'Ajustes']);
+    expect(labels).toEqual(['Painel', 'Lançamentos', 'Fixas', 'Dívidas', 'Ajustes']);
     expect(links[0].getAttribute('aria-current')).toBe('page');
   });
 

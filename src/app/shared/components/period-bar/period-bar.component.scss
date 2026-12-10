@@ -1,0 +1,18 @@
+:host {
+  display: block;
+}
+
+.period-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--enr-space-sm);
+}
+
+.period-bar__presets {
+  display: flex;
+  gap: var(--enr-space-xs);
+  margin-inline: calc(var(--enr-space-md) * -1);
+  overflow-x: auto;
+  padding-inline: var(--enr-space-md);
+  scrollbar-width: none;
+}
