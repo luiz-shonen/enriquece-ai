@@ -3,12 +3,16 @@ import { openDemo } from '../../helpers/demo.helper';
 
 /** The everyday paths of the household, on the demo data. One behaviour per test. */
 test.describe('money journeys', () => {
-  test('marking the overdue bill as paid clears "Vencidas" on the Painel', async ({ page }) => {
+  test('marking an overdue bill as paid takes it out of "Vencidas" on the Painel', async ({
+    page,
+  }) => {
     await openDemo(page, '/');
-    await expect(page.getByTestId('metric-overdue')).toContainText('1 em atraso');
+    const overdue = page.getByTestId('metric-overdue');
+    await expect(overdue).toContainText('em atraso');
+    const before = Number((await overdue.textContent())?.match(/(\d+) em atraso/)?.[1]);
     const bill = page.getByTestId('upcoming-list').getByTestId('transaction-item').first();
     await bill.getByTestId('transaction-toggle').click();
-    await expect(page.getByTestId('metric-overdue')).toContainText('Nada vencido');
+    await expect(overdue).toContainText(before > 1 ? `${before - 1} em atraso` : 'Nada vencido');
   });
 
   test('a new despesa appears in Lançamentos with its amount', async ({ page }) => {
@@ -48,7 +52,7 @@ test.describe('money journeys', () => {
   test('the Painel gives tips, the overdue bill first', async ({ page }) => {
     await openDemo(page, '/');
     const tips = page.getByTestId('insights').getByTestId('insight-card');
-    await expect(tips.first()).toContainText('conta vencida');
+    await expect(tips.first()).toContainText(/contas? vencidas?/);
   });
 
   test('a new category shows in Ajustes', async ({ page }) => {
