@@ -50,7 +50,7 @@ Já aponta para o projeto Supabase (a chave anon é pública por design; o acess
 
 ## Deploy (CI/CD)
 
-- **CI** (`.github/workflows/ci.yml`, em todo PR e push na `main`): Prettier, ESLint, Stylelint, contratos do design system, testes de scripts, Vitest, build e Playwright (computador e celular).
+- **CI** (`.github/workflows/ci.yml`, em todo PR e push na `main`), os mesmos checks do Organiza aí: qualidade (Prettier, ESLint, Stylelint, contratos, testes de scripts, Vitest, build), regras de acesso do banco num Supabase local, Playwright (computador e celular), vídeos dos E2E alterados e **code review adversarial do Gemini** (3 atacantes tentam provar que o PR está errado, um juiz confere, o autor decide; `/review` num comentário roda de novo).
 - **CD** (`.github/workflows/cd.yml`, em todo push na `main`): aplica as migrações novas no Supabase e publica no GitHub Pages.
 
 Para o CD aplicar migrações sozinho, crie dois secrets no GitHub (Settings → Secrets and variables → Actions):
@@ -61,6 +61,8 @@ Para o CD aplicar migrações sozinho, crie dois secrets no GitHub (Settings →
 | `SUPABASE_DB_PASSWORD`  | A senha do banco definida ao criar o projeto (Project Settings → Database) |
 
 Sem eles o deploy do site funciona normalmente e as migrações ficam para rodar à mão no SQL Editor.
+
+Para o review do Gemini, crie também `GEMINI_PR_REVIEWS_API_KEY` (uma chave do Google AI Studio; pode ser a mesma do Organiza aí). Sem ela o job só avisa.
 
 ## Login: o que falta configurar
 
@@ -73,5 +75,7 @@ Sem eles o deploy do site funciona normalmente e as migrações ficam para rodar
 npm run quality        # ESLint + Stylelint + contratos + testes de scripts + Prettier
 npm test -- --watch=false
 npm run test:e2e       # Playwright no modo demonstração, porta 4310
+npm run test:db        # regras de acesso do banco (precisa de `npx supabase start` e Docker)
+npm run review:local   # review adversarial do Gemini no terminal (GEMINI_API_KEY no .env.local)
 npm run build
 ```

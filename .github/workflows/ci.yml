@@ -1,8 +1,11 @@
 name: CI
 
+# The same checks as Organiza aí, adapted: quality and unit tests, the database's access rules
+# (local Supabase instead of the Firestore emulator), E2E, videos of the changed E2E tests and
+# the adversarial Gemini review (/review runs it again: gemini-review-comment.yml).
 on:
+  # Every PR, also ones stacked on another branch.
   pull_request:
-    branches: [main]
   push:
     branches: [main]
 
@@ -15,8 +18,18 @@ jobs:
     name: Qualidade, testes e build
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      has_code_changes: ${{ steps.filter.outputs.code }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Mudou código?
+        uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            code:
+              - '!**/*.md'
 
       - uses: actions/setup-node@v4
         with:
@@ -29,27 +42,55 @@ jobs:
         run: npm run format:check
 
       - name: ESLint (app, scripts, e2e)
+        if: steps.filter.outputs.code == 'true'
         run: npm run lint && npm run lint:e2e
 
       - name: Stylelint
+        if: steps.filter.outputs.code == 'true'
         run: npm run lint:styles
 
       - name: Contratos do design system
+        if: steps.filter.outputs.code == 'true'
         run: npm run lint:contracts
 
       - name: Testes dos scripts
+        if: steps.filter.outputs.code == 'true'
         run: npm run test:scripts
 
       - name: Testes unitários (Vitest)
+        if: steps.filter.outputs.code == 'true'
         run: npm test -- --watch=false
 
       - name: Build de produção
+        if: steps.filter.outputs.code == 'true'
         run: npm run build -- --base-href /enriquece-ai/
+
+  # The migrations go to production on every merge to main, so their access rules are tested
+  # here first, on a local Supabase with only Postgres running.
+  database:
+    name: Regras de acesso do banco (Supabase local)
+    needs: quality
+    if: needs.quality.outputs.has_code_changes == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.1
+
+      - name: Subir o Postgres do Supabase com as migrações
+        run: supabase start -x gotrue,realtime,storage-api,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+
+      - name: Testar RLS, convites e lançamento único
+        run: bash scripts/test-db.sh
 
   e2e:
     name: E2E (Playwright, demonstração)
-    runs-on: ubuntu-latest
     needs: quality
+    if: needs.quality.outputs.has_code_changes == 'true'
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -61,16 +102,142 @@ jobs:
 
       - run: npm ci
 
+      - name: Cache dos navegadores
+        uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-
+
       - name: Instalar navegadores
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps chromium
 
-      - name: Playwright (desktop e celular)
+      - name: Dependências do sistema (navegadores em cache)
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      - name: Playwright (computador e celular)
         run: npm run test:e2e:ci && npm run test:e2e:mobile
 
       - name: Relatório
-        if: failure()
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
-          path: playwright-report
-          retention-days: 7
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 30
+
+  # Slowed-down videos of the E2E tests this PR adds or changes, in one PR comment, so a reviewer
+  # watches the new behaviour instead of testing by hand. Pass/fail is the e2e job's call.
+  e2e-videos:
+    name: Vídeos dos E2E alterados
+    needs: quality
+    if: github.event_name == 'pull_request' && needs.quality.outputs.has_code_changes == 'true' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      pull-requests: write
+    concurrency:
+      group: e2e-videos-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Cache dos navegadores
+        uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-
+
+      - name: Instalar navegadores
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Dependências do sistema (navegadores em cache)
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      - name: Instalar ffmpeg
+        run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg)
+
+      - name: Gravar os testes alterados
+        run: node scripts/e2e-changed-videos.mjs --base origin/${{ github.base_ref }}
+
+      - name: Enviar os vídeos
+        id: artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-videos
+          path: e2e-videos/*.webm
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Publicar GIF/MP4 na branch e2e-videos
+        id: media
+        if: hashFiles('e2e-videos/*.gif') != ''
+        run: bash scripts/e2e-videos-branch.sh publish ${{ github.event.pull_request.number }} ${{ github.event.pull_request.head.sha }} >> "$GITHUB_OUTPUT"
+
+      - name: Comentar no PR
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          MEDIA_BASE_URL: ${{ steps.media.outputs.base_url }}
+          ARTIFACT_URL: ${{ steps.artifact.outputs.artifact-url }}
+        run: node scripts/e2e-changed-videos.mjs comment
+
+  gemini-review:
+    name: Code review adversarial (Gemini)
+    needs: [quality, e2e]
+    if: github.event_name == 'pull_request' && github.event.action == 'opened' && !cancelled() && needs.quality.result == 'success' && (needs.e2e.result == 'success' || needs.e2e.result == 'skipped')
+    # Three attackers in parallel and a judge; each call has a 4 min cap and the model fallbacks.
+    timeout-minutes: 45
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_PR_REVIEWS_API_KEY }}
+    steps:
+      - name: Sem a chave do Gemini
+        if: env.GEMINI_API_KEY == ''
+        run: 'echo "::warning::Review não executado, falta o secret GEMINI_PR_REVIEWS_API_KEY (veja o README)."'
+
+      - uses: actions/checkout@v4
+        if: env.GEMINI_API_KEY != ''
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        if: env.GEMINI_API_KEY != ''
+        with:
+          node-version: 22
+
+      - name: Review adversarial
+        if: env.GEMINI_API_KEY != ''
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/gemini-pr-review.mjs

@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Review adversarial</title>
+    <style>
+      :root {
+        --bg: #f7f9f9;
+        --card: #fff;
+        --ink: #15201f;
+        --muted: #55625f;
+        --line: #e3ecea;
+        --teal: #0f766e;
+        --red: #c92a2a;
+        --amber: #a85d00;
+        --green: #2b8a3e;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1514;
+          --card: #16211f;
+          --ink: #eef6f4;
+          --muted: #a7b8b4;
+          --line: #243533;
+          --teal: #4fd1c5;
+          --red: #ff8787;
+          --amber: #ffc94d;
+          --green: #69db7c;
+        }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 24px 16px 48px;
+      }
+      h1 {
+        font-size: 1.6rem;
+        margin: 0 0 4px;
+      }
+      h2 {
+        font-size: 1.15rem;
+        margin: 32px 0 8px;
+      }
+      p.lead {
+        color: var(--muted);
+        margin: 0 0 24px;
+      }
+      .flow {
+        display: grid;
+        gap: 12px;
+      }
+      .row {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 14px 16px;
+      }
+      .card h3 {
+        margin: 0 0 6px;
+        font-size: 1rem;
+      }
+      .card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.93rem;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        padding: 2px 8px;
+        border-radius: 99px;
+        margin-bottom: 6px;
+      }
+      .atk {
+        background: color-mix(in srgb, var(--red) 14%, transparent);
+        color: var(--red);
+      }
+      .jdg {
+        background: color-mix(in srgb, var(--amber) 16%, transparent);
+        color: var(--amber);
+      }
+      .aut {
+        background: color-mix(in srgb, var(--green) 14%, transparent);
+        color: var(--green);
+      }
+      .arrow {
+        text-align: center;
+        color: var(--muted);
+        font-size: 1.4rem;
+        line-height: 1;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.93rem;
+        background: var(--card);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        color: var(--muted);
+        font-weight: 600;
+      }
+      code {
+        font-size: 0.88em;
+        background: color-mix(in srgb, var(--teal) 10%, transparent);
+        padding: 1px 5px;
+        border-radius: 5px;
+      }
+      .note {
+        border-left: 3px solid var(--teal);
+        padding: 4px 12px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Code review adversarial com Gemini</h1>
+      <p class="lead">
+        Analogia: em vez de pedir ao próprio pedreiro que aprove a parede, chamamos três fiscais
+        para tentar derrubá-la, um engenheiro para conferir o que os fiscais disseram e só então o
+        pedreiro decide o que refazer.
+      </p>
+
+      <h2>O fluxo</h2>
+      <div class="flow">
+        <div class="row">
+          <div class="card">
+            <span class="tag atk">Atacante 1</span>
+            <h3>Está quebrado</h3>
+            <p>
+              Prove que o código tem bug: caso de borda, erro de estado, dado nulo, corrida, conta
+              errada.
+            </p>
+          </div>
+          <div class="card">
+            <span class="tag atk">Atacante 2</span>
+            <h3>Entendeu errado</h3>
+            <p>
+              Prove que o PR não resolve o que o título e a descrição prometem, ou resolve outro
+              problema.
+            </p>
+          </div>
+          <div class="card">
+            <span class="tag atk">Atacante 3</span>
+            <h3>Quebra as regras</h3>
+            <p>
+              Prove que viola AGENTS.md, DESIGN.md, docs/knowledge, segurança ou acessibilidade.
+            </p>
+          </div>
+        </div>
+        <div class="arrow">
+          ↓ cada um devolve só alegações com arquivo, linha e evidência (JSON)
+        </div>
+        <div class="card">
+          <span class="tag jdg">Juiz</span>
+          <h3>Confere cada alegação contra o diff</h3>
+          <p>
+            Recebe o diff, o objetivo do PR e todas as alegações. Para cada uma: <b>válida</b>,
+            <b>inválida</b> ou <b>incerta</b>, com o porquê. Junta duplicadas e dá prioridade
+            P1/P2/P3. Não pode inventar alegação nova.
+          </p>
+        </div>
+        <div class="arrow">↓ só as válidas (e as incertas, marcadas)</div>
+        <div class="card">
+          <span class="tag aut">Autor decide</span>
+          <h3>Comentário no PR para quem fez o trabalho</h3>
+          <p>
+            Cada achado vira uma linha para o autor (você ou a sessão do Claude que escreveu o PR)
+            responder: <i>aplicar</i> ou <i>não aplicar, porque…</i>. Válido não quer dizer útil.
+          </p>
+        </div>
+      </div>
+
+      <h2>Hoje × proposta</h2>
+      <table>
+        <tr>
+          <th></th>
+          <th>Hoje</th>
+          <th>Proposta</th>
+        </tr>
+        <tr>
+          <td>Postura</td>
+          <td>"Revise e aprove"</td>
+          <td>"Prove que está errado"</td>
+        </tr>
+        <tr>
+          <td>Chamadas ao Gemini</td>
+          <td>1</td>
+          <td>4 (3 atacantes em paralelo + 1 juiz)</td>
+        </tr>
+        <tr>
+          <td>Formato</td>
+          <td>Markdown livre</td>
+          <td>JSON com esquema (<code>responseSchema</code>), o script monta o comentário</td>
+        </tr>
+        <tr>
+          <td>Veredito 🟢🟡🔴</td>
+          <td>O próprio revisor decide</td>
+          <td>Sai das alegações válidas (P1 ⇒ 🔴)</td>
+        </tr>
+        <tr>
+          <td>Falso positivo</td>
+          <td>Vai direto pro PR</td>
+          <td>Barrado pelo juiz; as descartadas ficam num bloco recolhido</td>
+        </tr>
+        <tr>
+          <td>Quem decide</td>
+          <td>O comentário "manda" corrigir</td>
+          <td>O autor decide e responde cada item</td>
+        </tr>
+      </table>
+
+      <h2>Riscos</h2>
+      <p class="note">
+        4× mais chamadas: no plano gratuito do Gemini isso esbarra mais em limite (429). O script já
+        tenta outros modelos e espera entre rodadas; dá para rodar os atacantes em sequência se
+        precisar. Se um atacante falhar, o juiz trabalha com os que responderam e o comentário diz
+        isso.
+      </p>
+    </main>
+  </body>
+</html>
