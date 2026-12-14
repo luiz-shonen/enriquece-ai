@@ -22,7 +22,10 @@
     "quality": "npm run lint && npm run lint:e2e && npm run lint:styles && npm run lint:contracts && npm run test:scripts && npm run format:check",
     "pr:create": "node scripts/create-pr.mjs",
     "prepare": "husky",
-    "lint:e2e": "eslint \"e2e/**/*.ts\" --max-warnings 0"
+    "lint:e2e": "eslint \"e2e/**/*.ts\" --max-warnings 0",
+    "test:db": "bash scripts/test-db.sh",
+    "test:e2e:video": "node scripts/e2e-changed-videos.mjs",
+    "review:local": "node scripts/gemini-pr-review.mjs --dry-run"
   },
   "private": true,
   "packageManager": "npm@11.9.0",

@@ -24,6 +24,7 @@ npm run quality   # ESLint (src, scripts, e2e), Stylelint, UI contracts, script 
 npm test
 npm run build
 npm run test:e2e  # Playwright on the demo data, port 4310
+npm run test:db   # RLS smoke test on a local Supabase (npx supabase start), when touching supabase/
 ```
 
 Behaviour changes ship with a test. If you learned something non-obvious, add or update one file in `docs/knowledge/`; if a script can check it, add the check and reference it in `enforced_by`.
