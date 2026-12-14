@@ -4,8 +4,8 @@ name: CI
 # (local Supabase instead of the Firestore emulator), E2E, videos of the changed E2E tests and
 # the adversarial Gemini review (/review runs it again: gemini-review-comment.yml).
 on:
+  # Every PR, also ones stacked on another branch.
   pull_request:
-    branches: [main]
   push:
     branches: [main]
 
